@@ -53,7 +53,7 @@
   const icon=line(row,'img');icon.src='./icon-192.png';icon.alt='';icon.width=40;icon.height=40;
   const words=line(row,'div');
   line(words,'b',statusLine()).setAttribute('role','status');
-  line(words,'span','V21 · '+(installed?t('Na tela inicial','On your home screen','已添加到主屏幕'):'Marcos da Cidade'));
+  line(words,'span','V22 · '+(installed?t('Na tela inicial','On your home screen','已添加到主屏幕'):'Marcos da Cidade'));
   if(status==='error'){
    const button=line(box,'button',t('Tentar novamente','Retry','重新下载'),'prefFull');
    button.onclick=connect
@@ -2082,7 +2082,120 @@ body.playing:has(#gameStart:not([hidden])):not(:has(#cityMenu[open][data-page=gu
  body.playing #toast{top:calc(var(--top-edge) + 103px)}
 }
 
-</style></head><body class="playing" data-edition="21">
+/* Keep the two optional activities separate from the next-term actions. */
+#playSurface .endActions{display:grid;grid-template-columns:1fr 1.1fr;gap:8px;margin:6px 0 14px}
+#playSurface #playCard .endActions button{margin:0;min-width:0;min-height:41px;padding:7px 5px;line-height:1.17;font-size:clamp(13px,2.1cqw,19px);white-space:normal}
+#playSurface #playCard .endActions .replayEnd{background:#ffc958;color:#54331c}
+#office .closeUp button.replayEnd{padding:7px 16px;margin:4px 0 10px;font-size:16px}
+#cityMenu[open][data-page=cinema]{width:min(94vw,982px);padding:clamp(12px,3vw,28px);overflow:auto}
+#cityMenu[data-page=cinema] #office{display:flex;flex-direction:column;gap:12px}
+.cinemaTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#office .cinemaTop h2{font-size:clamp(19px,3vw,29px);padding:0;border:0;margin:0;color:#176757}
+#office .cinemaTop button{font-size:14px;padding:7px 15px;min-height:35px;background:#187961;color:white}
+#office .cinemaTop+p{font-size:15px;text-align:left;line-height:1.35;margin:0}
+#office .filmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:10px;padding:4px 4px 10px;overflow-y:auto;max-height:min(61dvh,calc(var(--room) - 205px));min-height:86px}
+#office .filmGrid button{display:flex;text-align:left;gap:10px;align-items:center;justify-content:flex-start;margin:0;padding:6px 9px 6px 6px;font-size:15px;line-height:1.15;border-radius:17px;white-space:normal;background:#f8ecc7}
+#office .filmGrid button:hover{background:#ffe08a}
+#office .filmGrid img{flex:none;width:clamp(88px,10.6vw,126px);height:clamp(52px,5.7vw,68px);border-radius:12px;object-fit:cover;border:2px solid #493453}
+.filmGrid small{display:block;margin-bottom:4px;color:#137362;font-weight:900}
+#office .comicPace{display:grid;align-items:center;justify-items:center;gap:2px}
+#office .comicPace .comicMarks{height:6px}
+#office .comicPace .comicMarks i{height:6px}
+#office #comicPace{font-size:13px;min-height:31px;line-height:1;padding:6px 8px 3px;box-shadow:none;background:none;color:#115f57}
+#office #comicPace:hover{text-decoration:underline}
+#office .comicBox{touch-action:pan-y;background:#292244;user-select:none}
+#office .comicPage[data-ending] .comicWords p{min-height:2.8em}
+#office .comicPage[data-ending] .comicWords strong{font-size:clamp(21px,3.2dvh,33px)}
+#office .comicPage[data-ending] .comicFoot{gap:5px}
+#office .comicPage[data-ending] .comicFoot button{padding-inline:clamp(8px,2vw,16px)}
+@media(max-width:620px){
+ #office .filmGrid{grid-template-columns:1fr 1fr;gap:9px 7px}
+ #office .filmGrid button{font-size:13px;gap:6px;padding-right:3px}
+ #office .filmGrid img{width:clamp(45px,14vw,64px);height:clamp(35px,11vw,46px);border-radius:9px;border-width:1px}
+ #office .comicPage[data-ending] .comicHead b{font-size:13px}
+ #office .comicPage[data-ending] .comicFoot button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:630px){
+ #playSurface .endActions{margin:7px 0 10px}
+ #playSurface #playCard .endActions button{min-height:36px;padding:4px 5px}
+ #office .comicPage[data-ending] .comicWords strong{font-size:clamp(17px,4.8dvh,25px)}
+ #office .comicPage[data-ending] .comicFoot{padding-top:5px}
+ #office .comicPage[data-ending] .comicWords p{font-size:clamp(13px,3.8dvh,18px)}
+ #cityMenu[data-page=cinema] #office{gap:6px}
+ #cityMenu[open][data-page=cinema]{padding:9px 14px}
+ #office .filmGrid{max-height:calc(var(--room) - 156px);grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+ #office .filmGrid img{width:77px;height:44px}
+ #office .cinemaTop+p{font-size:13px}
+}
+
+/* Ferris wheel turns in local coordinates. Counter-rotation keeps the
+   gondolas upright for an entire revolution. All poses stand alone. */
+@keyframes homeSpin{to{transform:rotate(360deg)}}
+@keyframes homeGlow{50%{opacity:.6;transform:scale(.8)}}
+@keyframes homeDance{0%,100%{transform:rotate(-5deg)}50%{transform:translateY(-7px) rotate(6deg)}}
+@keyframes homeTurn{to{transform:rotate(10deg)}}
+@keyframes homeGlide{from{transform:translateX(-70px);opacity:.12}45%{opacity:1}to{transform:translateX(65px);opacity:.1}}
+@keyframes homeRock{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(7deg)}}
+@keyframes homeSeed{0%{opacity:0;transform:translateY(-25px)}44%{opacity:1}to{opacity:0;transform:translateY(49px)}}
+@keyframes homeFloat{0%{transform:translate(-44px,8px) rotate(-8deg)}44%{transform:translate(1px,-15px) rotate(7deg)}to{transform:translate(55px,11px) rotate(-8deg)}}
+@keyframes homeFlap{to{transform:scaleX(.46)}}
+@keyframes homeRise{0%{opacity:.01;transform:translateY(28px) scale(.82)}70%{opacity:1;transform:translateY(-5px) scale(1.035)}to{opacity:1;transform:none}}
+@keyframes homeBreathe{to{transform:translateY(4px) rotate(1deg)}}
+@keyframes homeSprout{0%,12%{opacity:.05;transform:scale(.12)}72%{transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes homeAward{0%,14%{opacity:0;transform:translateY(-59px) rotate(10deg)}55%{opacity:1;transform:translateY(5px)}72%{transform:translateY(-5px) rotate(-3deg)}to{transform:none;opacity:1}}
+@keyframes homeRain{from{opacity:.3;transform:translateY(-86px) rotate(-35deg)}24%,80%{opacity:1}to{opacity:0;transform:translate(31px,127px) rotate(225deg)}}
+@keyframes homeDrop{0%{opacity:0;transform:translateY(-60px)}38%{opacity:1;transform:translateY(9px)}58%{transform:translateY(-12px)}78%{transform:translateY(7px)}to{transform:none}}
+@keyframes homeArrive{from{transform:translate(42px,-5px) rotate(4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes homeSneeze{0%,15%,42%,100%{transform:none}24%{transform:rotate(6deg)}28%{transform:rotate(-12deg) translateY(7px)}32%{transform:rotate(-5deg)}}
+@keyframes homeNod{to{transform:translateY(10px) rotate(-7deg)}}
+@keyframes homeSleep{to{transform:rotate(8deg) translateY(8px)}}
+@keyframes homeRoll{0%{transform:translateX(-72px)}75%{transform:translate(44px,-3px)}to{transform:translateX(56px)}}
+@keyframes homeRide{from{transform:translateX(-125px)}to{transform:translateX(78px)}}
+@keyframes homeCross{from,22%{transform:translateX(-73px)}to{transform:translateX(161px)}}
+@keyframes homeWalk{0%{transform:translateX(-45px)}30%{transform:translate(0,-6px) rotate(-4deg)}60%{transform:translate(15px,0) rotate(4deg)}to{transform:translate(53px,-4px)}}
+@keyframes homeSweep{from{transform:rotate(-17deg)}to{transform:rotate(14deg)}}
+@keyframes homeChase{from{transform:translate(-107px,4px) rotate(-8deg)}to{transform:translate(29px,-7px) rotate(8deg)}}
+@keyframes homeBall{from{transform:translate(-82px,6px) rotate(-75deg)}50%{transform:translate(-29px,-52px) rotate(18deg)}to{transform:translate(27px,5px) rotate(112deg)}}
+.comicBox .toy-spin,.comicBox .toy-counter,.comicBox .toy-hub{transform-origin:0 0;animation:homeSpin 23s linear infinite}
+.comicBox .toy-counter{animation-direction:reverse}
+.comicBox .toy-hub{animation-duration:3s}
+.comicBox :is(.toy-pop,.toy-glint,.toy-wing,.toy-award,.toy-bump,.toy-wobble){transform-box:fill-box;transform-origin:center}
+.comicBox :is(.toy-grow,.toy-sway,.toy-sneeze,.toy-bow,.toy-sleep,.toy-dance){transform-box:fill-box;transform-origin:50% 100%}
+.comicBox .toy-pop{animation:homeRise .6s .13s ease-out both}
+.comicBox .toy-glint{animation:homeGlow 1.46s ease-in-out infinite}
+.comicBox .toy-dance{animation:homeDance 1.16s infinite ease-in-out}
+.comicBox .toy-glide{animation:homeGlide 4.2s linear infinite}
+.comicBox .toy-wobble{animation:homeRock 1.74s ease-in-out infinite}
+.comicBox .toy-bump{animation:homeRock .7s ease-in-out 3}
+.comicBox .toy-wing{animation:homeFlap .42s infinite alternate ease-in-out}
+.comicBox .toy-flap{animation:homeTurn 1.5s infinite alternate ease-in-out}
+.comicBox .toy-float{animation:homeFloat 4s ease-in-out infinite alternate}
+.comicBox .toy-roll{animation:homeRoll 7.8s ease-in-out both}
+.comicBox .toy-ride{animation:homeRide 8s ease-out both}
+.comicBox .toy-cross{animation:homeCross 5.6s ease-in-out both}
+.comicBox .toy-walk{animation:homeWalk 6.7s ease-in-out both}
+.comicBox .toy-hover{animation:toyGlitter 1.1s ease-in-out infinite alternate}
+.comicBox .toy-rain0,.comicBox .toy-rain1,.comicBox .toy-rain2{animation:homeRain 2.9s linear infinite}
+.comicBox .toy-rain1{animation-delay:-1.2s;animation-duration:3.7s}
+.comicBox .toy-rain2{animation-delay:-2.1s;animation-duration:2.2s}
+.comicBox .toy-grow{animation:homeSprout 3.3s ease-out both}
+.comicBox .toy-award{animation:homeAward 1.5s ease-out both}
+.comicBox .toy-sway{animation:homeTurn 2s ease-in-out infinite alternate}
+.comicBox .toy-sneeze{animation:homeSneeze 3.8s ease-in-out 2}
+.comicBox .toy-bow{animation:homeNod 1.2s ease-in-out 4 alternate}
+.comicBox .toy-sleep{animation:homeSleep 1.9s ease-in-out infinite alternate}
+.comicBox .toy-seed0,.comicBox .toy-seed1{animation:homeSeed 1.7s ease-in-out infinite}
+.comicBox .toy-seed1{animation-delay:-.67s}
+.comicBox .toy-drop{animation:homeDrop 1.2s .4s ease-in-out both}
+.comicBox .toy-mum,.comicBox .toy-dad{animation:homeArrive .65s ease-out both}
+.comicBox .toy-dad{animation-delay:.12s}
+.comicBox .toy-breathe{animation:homeBreathe 1.7s ease-in-out alternate infinite}
+.comicBox .toy-sweep{transform-box:fill-box;transform-origin:50% 10%;animation:homeSweep 1.1s ease-in-out infinite alternate}
+.comicBox .toy-tracks{animation:homeRise .73s .69s ease-out both}
+.comicBox .toy-chase{animation:homeChase 1.3s ease-in-out 5 alternate both}
+.comicBox .toy-bounce{animation:homeBall 1.3s ease-in-out 5 alternate both}
+
+</style></head><body class="playing" data-edition="22">
 <header><div class="brand"><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" fill="#ffc867" rx="11"/><path d="M6 31V19l7-6 6 6v12zM21 31V8h8v23zm10 0V16h4v15Z" fill="#124743"/><path stroke="#ffda8d" stroke-width="2" d="M11 31v-7h3v7m10-18h2m-2 5h2m-2 5h2"/></svg><div><b>圣保罗 · 自由建城</b><small>SÃO PAULO　 /　 LIVRE</small></div></div>
 <label class="builderLanguage"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><select id="builderLang" aria-label="界面语言"><option value="zh" lang="zh-CN">中文</option><option value="pt" lang="pt-BR">Português</option><option value="en" lang="en">English</option></select></label>
 <button id="switch" class="main">规划图</button><button id="undo" title="撤销 Ctrl Z">↶ 撤销</button><button id="redo" title="重做 Ctrl Y">↷</button>
@@ -42850,6 +42963,7 @@ function runOperations(sim){
  if(storyTrial||loading||editing||newsVote||!plan.mayor||scene.world.env.plan!==plan)return;
  const r=Projects.settle(plan,sim,scene.world.rescue?.sim);
  if(!r)return;
+ if(game&&plan.mayor.failed){opening.mark(plan.mayor);if(!backToWorkshop)mandateSaves.settled()}
  newLook=scene.civicChange();
  if(game||tab==='mayor')render(true);else cityHud();
  toast((r.slot%2?'12:30':'22:30')+' · '+r.delta.map((v,i)=>textStats(game?lang:'zh')[i]+plus(v)).join('  '))
@@ -42978,7 +43092,8 @@ function openTitle(newSession=false){
   btn('game|album',tr('Minha coleção','My collection','玩家收藏')+album.dot())+
   (backToWorkshop?btn('game|leave',tr('Editor','Builder','返回搭建器')):workshopButton()+introGuide.buttons())+'</div>'+languageButtons();
  document.documentElement.lang=lang==='pt'?'pt-BR':lang;
- if(!backToWorkshop)window.mountInstallShortcut?.(title,()=>showMenu('settings'))
+ if(!backToWorkshop)window.mountInstallShortcut?.(title,()=>showMenu('settings'));
+ if(newSession)opening.preview()
 }
 function resumeTitle(){
  $('gameStart').hidden=true;$('gameStart').replaceChildren();inTitle=false;hasPlayed=true;closeMenu();scene.pause(paused);gameRender()
@@ -43028,6 +43143,8 @@ function showMenu(page='pause',returning=false){
   html=mandateSaves.content(back)
  }else if(page==='comic'){
   html=opening.panel()
+ }else if(page==='cinema'){
+  html=opening.theatre()
  }else if(page==='guide'||page==='quit'||page==='quit-help'){
   html=introGuide.content(page)
  }else if(page==='pause'){
@@ -43046,6 +43163,7 @@ function showMenu(page='pause',returning=false){
  }
  office.innerHTML=html;dialog.scrollTop=0;scene.pause(true);
  if(!dialog.open){if(page==='guide')dialog.show();else dialog.showModal()}
+ if(page==='comic')opening.mount();
  if(page==='guide')introGuide.mount();
  if(page==='album')album.mount();
  if(page==='settings'){mountSettings();if(settingsY)office.querySelector('.prefGrid').scrollTop=settingsY}
@@ -43158,8 +43276,8 @@ function gameRender(){
   const a=Legacy.ending(s,plan.metrics,lang),result=s.final?null:Legacy.challenge(s,plan.metrics,modeId),renew=Legacy.canRenew(s,plan.metrics,modeId);
   if(!inTitle&&!backToWorkshop)album.finish(s,a.id);
   const title=s.final?tr('Final da história','Story ending','剧情结局'):result===true?tr('Desafio concluído','Challenge won','挑战成功'):result===false?tr('Desafio perdido','Challenge lost','挑战未达标'):tr('Fim de mandato','Term complete','任期结局');
-  d.innerHTML='<div class="endTerm">'+ga(a.art)+'<div><small>'+title+'　·　'+a.id+' / 13</small><h2>'+encode(a.title)+'</h2><p>'+encode(a.story)+'</p><div class="signed">'+Mayor.values(plan.metrics).map((v,i)=>'<span>'+glyph(i)+v+'</span>').join('')+'</div>'+btn('game|toggle',tr('Passear pela cidade','Explore the city','自由观看城市'),'visitEnd','id="visitEnd" aria-keyshortcuts="V"')+'<div class="seal">'+(storyTrial?btn('game|restart-trial',tr('Repetir','Retry','重试'),'stamp'):renew?btn('game|renew',tr('Próximo mandato','Next term','下一届'),'stamp'):btn('game|begin-'+modeId,tr('Jogar novamente','Play again','再玩一次'),'stamp'))+(storyTrial?btn('game|leave',tr('Árvore','Tree','返回剧情树')):btn('game|album',tr('Álbum','Album','纪念册'))+btn('game|main',tr('Menu','Menu','主菜单')))+'</div></div></div>';
-  scene.pause(true);return
+  d.innerHTML='<div class="endTerm">'+ga(a.art)+'<div><small>'+title+'　·　'+a.id+' / 13</small><h2>'+encode(a.title)+'</h2><p>'+encode(a.story)+'</p><div class="signed">'+Mayor.values(plan.metrics).map((v,i)=>'<span>'+glyph(i)+v+'</span>').join('')+'</div><div class="endActions">'+btn('game|finale',tr('Rever história','Replay comic','重播漫画'),'replayEnd')+btn('game|toggle',tr('Passear pela cidade','Explore the city','自由观看城市'),'visitEnd','id="visitEnd" aria-keyshortcuts="V"')+'</div><div class="seal">'+(storyTrial?btn('game|restart-trial',tr('Repetir','Retry','重试'),'stamp'):renew?btn('game|renew',tr('Próximo mandato','Next term','下一届'),'stamp'):btn('game|begin-'+modeId,tr('Jogar novamente','Play again','再玩一次'),'stamp'))+(storyTrial?btn('game|leave',tr('Árvore','Tree','返回剧情树')):btn('game|album',tr('Álbum','Album','纪念册'))+btn('game|main',tr('Menu','Menu','主菜单')))+'</div></div></div>';
+  scene.pause(true);opening.present(s,a.id);return
  }else if(report){
   d.innerHTML=paperBody(q,q.answer[vote.side],report,lang,vote.project)
  }else{
@@ -44038,21 +44156,22 @@ const album=(()=>{
   const i=item,v=flags[i],e=ends[i],r=data.ends[i],p=t=>'<p>'+encode(t)+'</p>';
   let detail='';
   if(pageId==='ends'){
-   detail=v?p(e.story)+p(e.rule)+'<h4>'+tr('Primeira vez','First result','首次达成')+'</h4><div class="bookNums">'+nums(r.first)+'</div><h4>'+tr('Mais recente','Latest','最近达成')+' · '+r.count+'×</h4><div class="bookNums">'+nums(r.last)+'</div>':p(e.hint)+'<details><summary>'+tr('Condição original','Original condition','查看原版判定条件')+'</summary>'+p(e.rule)+'</details>'
+   detail=v?btn('game|finale',tr('Rever história','Replay comic','重播漫画'),'gold replayEnd')+p(e.story)+p(e.rule)+'<h4>'+tr('Primeira vez','First result','首次达成')+'</h4><div class="bookNums">'+nums(r.first)+'</div><h4>'+tr('Mais recente','Latest','最近达成')+' · '+r.count+'×</h4><div class="bookNums">'+nums(r.last)+'</div>':p(e.hint)+'<details><summary>'+tr('Condição original','Original condition','查看原版判定条件')+'</summary>'+p(e.rule)+'</details>'
   }else if(pageId==='toys')detail=p(word(i*3+1))+(v?p(word(i*3+2)):'');
   else if(pageId==='goals')detail=p(word(22+2*i))+'<b>'+percent(i)+'</b><progress class="shelfLine" value="'+data.progress[i]+'" max="'+rules.goals[i]+'"></progress>';
   else detail=p(word(38+3*i))+p(v?data.won[i]?tr('Desafio vencido','Challenge won','挑战已通关'):tr('Disponível','Available','已解锁'):word(39+3*i))+(v&&inTitle?btn('game|begin-'+['popular','reserve','sprint'][i],tr('Começar','Start','开始挑战'),'gold'):'');
   const figure=pageId==='toys'&&v?'<canvas id="cabinetModel" aria-label="'+encode(name(i))+'"></canvas><small>'+tr('Arraste para girar · roda para ampliar','Drag to rotate · scroll to zoom','拖动旋转 · 滚轮缩放')+'</small>'+btn('game|toy-home',tr('Restaurar','Reset','复位')+' · R'):sticker(i,v);
   return tabs+'<div class="closeUp"><div>'+figure+'</div><div><small>'+info[1]+' · '+(i+1)+' / '+size+'</small><h3>'+encode(name(i))+'</h3>'+detail+'</div></div><div class="bookTabs">'+btn('game|detail-'+((i+size-1)%size),tr('Anterior','Previous','上一件'))+btn('game|cab-'+pageId,info[1])+btn('game|detail-'+((i+1)%size),tr('Próximo','Next','下一件'))+'</div>'
  }
- return {finish,tab,page,mount,unmount,reset:()=>souvenir?.reset(),
+ return {finish,tab,page,mount,unmount,
+  unlockedEnding:()=>pageId==='ends'&&data.ends[item]?item+1:0,reset:()=>souvenir?.reset(),
   turn(n){const keys=list().map(v=>v[0]);tab(keys[(keys.indexOf(pageId)+n+keys.length)%keys.length]);showMenu('album')},save:()=>data,session:()=>run,fresh(){run=uid();tab('ends')},
   resume(v){run=typeof v.session==='string'&&/^[a-z0-9-]{1,80}$/.test(v.session)?v.session:uid();if(!backToWorkshop){data=rules.merge(data,v.collection);write()}},
   dot:()=>unread?'<span class="newStamp">'+tr('Novo','New','新')+'</span>':'',
   up(){if(item<0)return false;item=-1;showMenu('album');return true},
   open(i){item=i;showMenu('album')},step(n){if(item<0)return false;const size=list().find(a=>a[0]===pageId)[2].length;item=(item+size+n)%size;showMenu('album');return true}}
 })();
-function registerDecision(s){album.finish(s)}
+function registerDecision(s){album.finish(s);opening.mark(s)}
 let logTab='term';
 function bookAction(k){
  if(k==='toy-home')album.reset();
@@ -44533,18 +44652,18 @@ const Carpet=(()=>{
    (mayor?l('M47 68L-56 168',ink,39)+l('M47 68L-56 168',green,32)+l('M47 68L-56 168',sun,14)+l('M47 68L-56 168',blue,7)+badge(-28,141,.75):badge(38,109,.67,green))+
    anim('nod',head(mood))
  }
- function parent(mother){
+ function parent(mother,mood='smile',home=false){
   const c=mother?green:navy,face=mother?'#aa533c':'#f0ab69';
   return (mother?d(-1,-19,79,hair,5)+d(-48,-89,31,hair,5):'')+
    p('M-87 203L-80 104Q-77 63 -25 47H25Q77 63 80 104L87 203Z',c,6)+
    p('M-36 55L0 128L36 55Z',milk,4)+p('M-26 38V62Q0 87 26 62V38Z',face,5)+
-   l('M-50 62L-13 128M53 64L9 128',sky,5)+r(-19,118,46,60,milk,6,4)+d(4,136,9,red)+l('M-7 154H15M-3 163H10',blue,4)+
+   (home?'':l('M-50 62L-13 128M53 64L9 128',sky,5)+r(-19,118,46,60,milk,6,4)+d(4,136,9,red)+l('M-7 154H15M-3 163H10',blue,4))+
    anim('nod',d(-54,0,14,face,4)+d(54,0,14,face,4)+r(-55,-73,110,132,face,47,5)+
    (mother?p('M-58 -11C-91 -118 91 -110 58 -6L34 -45Q-15 -16 -47 -23Z',hair,5)+d(-57,19,7,gold,3)+d(57,19,7,gold,3):
    p('M-55 -4Q-65 -31 -57 -51Q-80 -86 -37 -80Q45 -117 52 -63Q66 -48 55 -11L41 -44Q23 -34 -44 -40Z',hair,5))+
-   eyes(0,-6,.75)+(!mother?r(-46,-20,41,31,'#ffffff22',12,4)+r(5,-20,41,31,'#ffffff22',12,4)+l('M-4 -9H4'):'')+
-   l('M-5 6L-2 13H3',wood,3)+l('M-11 26Q0 36 11 26',ink,4))+
-   (mother?at(-26,171,1,r(-83,-35,130,90,gold,6,5)+r(-69,-45,94,14,milk,4,4)+r(-86,-30,135,89,red,7,5)+r(-65,-18,67,19,milk,4)+d(-74,19,17,face,4),-9):
+   (mood==='laugh'||mood==='sneeze'||mood==='yawn'?l('M-33 -4Q-24 '+(mood==='laugh'?-17:7)+' -15 -4M15 -4Q24 '+(mood==='laugh'?-17:7)+' 33 -4',ink,5):eyes(0,-6,.75,mood==='worry'))+(!mother?r(-46,-20,41,31,'#ffffff22',12,4)+r(5,-20,41,31,'#ffffff22',12,4)+l('M-4 -9H4'):'')+
+   l('M-5 6L-2 13H3',wood,3)+(mood==='smile'?l('M-11 26Q0 36 11 26',ink,4):mood==='yawn'||mood==='sneeze'?e(0,30,10,15,ink):at(0,28,.84,smile(mood==='laugh'?0:mood==='worry'?1:2))))+
+   (home?'':mother?at(-26,171,1,r(-83,-35,130,90,gold,6,5)+r(-69,-45,94,14,milk,4,4)+r(-86,-30,135,89,red,7,5)+r(-65,-18,67,19,milk,4)+d(-74,19,17,face,4),-9):
    at(40,183,1,r(-20,-50,51,33,none,9,7)+r(-68,-33,151,88,wood,10,5)+r(-68,-33,151,35,'#e78752',8,5)+r(-6,-7,23,19,gold,4,3),9))
  }
  const coin=(x=0,y=0,z=1)=>at(x,y,z,d(0,5,45,'#e68831',5)+d(0,0,45,sun,5)+d(0,0,34,gold,3)+badge(0,0,1,milk)+l('M-30 -18Q-25 -28 -16 -30',white,4));
@@ -44710,49 +44829,502 @@ const Carpet=(()=>{
   const src='data:image/svg+xml;base64,'+btoa(svg);
   cache.set(key,src);return src
  }
- return {panel,picture}
+ return {panel,picture,
+  studio:{ink,navy,milk,white,gold,sun,red,wine,green,mint,sky,blue,pink,lilac,wood,skin,hair,none,
+   rep,r,e,d,p,l,at,anim,defs,star,badge,heart,cloud,shine,skyline,bridge,tower,bus,car,eyes,smile,head,child,parent,
+   coin,letter,note,bear,clock,palm,sign,block,flower,plant,moon,button,butterfly,books,boat,ball,bell,dice,robot,trainTicket,
+   band,smallCity,box,waves,fluff,tip,merry,shop,horn}}
 })();
 
-// Three short scenes, all vector layers. No vote, simulation or decision clock runs here.
+// The first caption uses the title of the earned sticker. Second and third
+// panels tell the rest of that same story, in the language of the game.
+const homeStories=(()=>{
+ const stories=[
+  null,
+  [
+   ['Fiz uma linha de ônibus pra cada rua. Até o Ursinho chegou em casa cedo. No cofrinho, só sobrou o eco.','I sent a bus down every street. Even Teddy got home early. All that was left in the piggy bank was an echo.','我给每条街都通了车，连小熊都早早到家了。我摇了摇存钱罐，里面只剩回声。'],
+   ['Uma tampinha só','One last bottle cap','只剩一个瓶盖'],
+   ['Mamãe chegou, virou o porquinho e caiu uma tampinha. Papai perguntou se dava pra pagar duas passagens.','Mum got home and tipped the pig upside down. Out fell one bottle cap. “Will that buy two tickets?” asked Dad.','妈妈一进门就把小猪倒过来，掉出一个瓶盖。爸爸问：“够买两张车票吗？”'],
+   ['Passagem de família','A family ticket','一张家庭票'],
+   ['Desenhei três corações num bilhete. Guardei a tampinha. Amanhã o ônibus vai precisar de uma roda nova.','I drew three hearts on one ticket. I put the cap away. Tomorrow the bus will need a new wheel.','我在一张车票上画了三颗心。瓶盖得收好，明天还要给巴士换轮子呢。']
+  ],[
+   ['A ponte ficou pronta, o porquinho ficou cheio e o primeiro ônibus chegou antes do jantar. Todo mundo veio junto!','The bridge was finished, the piggy bank was full and the first bus beat the dinner bell. Everybody made it!','桥通了，小猪存钱罐也装满了。晚饭还没摆好，第一班车就把大家都送回来了！'],
+   ['Tem truque aí?','What’s the trick?','藏了什么秘密？'],
+   ['Na volta do trabalho, mamãe espiou debaixo da ponte. “Onde você escondeu a mágica?” Papai foi olhar também.','Home from work, Mum peeked under the bridge. “Where did you hide the magic?” Dad looked too.','妈妈下班回来，弯腰往桥底下看：“你把魔法藏在哪儿啦？”爸爸也凑了过来。'],
+   ['O atalho','The shortcut','近路'],
+   ['Mostrei a linha vermelha. “Ela passa na prefeitura e vem direto pra casa.” Os dois tiraram os crachás e embarcaram.','I showed them the red line. “It goes straight home from City Hall.” They took off their badges and climbed aboard.','我指给他们看那条红线：“从市政府直接开到咱家。”他们摘下工牌，一起上车了。']
+  ],[
+   ['O desfile deu três voltas no tapete. Gastei até a última moeda em confete. Agora, cadê a rua?','The parade went round the rug three times. I spent our last coin on confetti. Now where’s the road?','游行队伍绕着地毯走了三圈。最后一枚硬币也买了彩纸。咦，路呢？'],
+   ['Atchim!','Achoo!','阿嚏！'],
+   ['Papai abriu a porta, puxou o ar pra dizer “cheguei” e… atchim! Choveu confete até na pasta da mamãe.','Dad opened the door and took a breath to say hello. Achoo! Confetti rained all over Mum’s folder.','爸爸推开门，正想喊“我回来啦”……阿嚏！一场彩纸雨，连妈妈的文件夹都没躲过。'],
+   ['O bloco da vassoura','The broom parade','扫帚游行队'],
+   ['Mamãe pegou uma vassoura. Papai marcou o ritmo. Fui atrás com a pá, recolhendo o desfile pra gente usar de novo.','Mum grabbed a broom. Dad kept the beat. I followed with a dustpan to save the parade for another day.','妈妈挥起扫帚，爸爸打着拍子。我拿着簸箕跟在后面，把游行一点点收起来，下次还能用。']
+  ],[
+   ['Meu retrato ganhou uma estrela de ouro. Aplausos na praça, moedas no cofre… e o ônibus preso no mesmo buraco.','My poster got a gold star. Cheers in the square, coins in the vault… and the bus was still stuck in that hole.','我的海报上贴了金星。广场上全是掌声，金库里全是硬币，巴士却还陷在那个坑里。'],
+   ['E lá atrás?','What’s behind it?','海报后面呢？'],
+   ['Na volta do trabalho, papai aplaudiu meu cartaz. Mamãe olhou atrás dele. “Faz tempo que o Ursinho espera?”','Dad got home and clapped at my poster. Mum looked behind it. “How long has Teddy been waiting?”','爸爸一回家就对着海报鼓掌。妈妈往海报后面瞧了瞧：“小熊在这儿等多久啦？”'],
+   ['A estrela desceu','A star on the road','金星落地了'],
+   ['Tirei a estrela do cartaz e cobri o buraco. Papai empurrou o ônibus. Dessa vez o Ursinho bateu palmas.','I peeled off the star and patched the hole. Dad gave the bus a push. This time it was Teddy who clapped.','我把金星撕下来补上了坑。爸爸轻轻一推，巴士开动了。这次鼓掌的是小熊。']
+  ],[
+   ['Alinhei as árvores e lavei cada banco. Ficou tão quieto que ouvi o relógio do outro quarto.','I lined up the trees and washed every bench. It was so quiet I could hear the clock in the next room.','树排得整整齐齐，长椅擦得一尘不染。四周静得能听见隔壁房间的钟响。'],
+   ['Pode brincar?','Can we play?','可以玩吗？'],
+   ['Mamãe e papai entraram na ponta dos pés. Papai cochichou: “Precisa de licença pra brincar aqui?”','Mum and Dad tiptoed in. “Do we need a permit to play here?” whispered Dad.','爸妈踮着脚尖进了屋。爸爸小声问：“在这儿玩，也得先办张许可证吗？”'],
+   ['Trim-trim!','Ding-ding!','叮铃铃！'],
+   ['Mamãe tocou o sininho. O cachorro saiu correndo com a bola. Deixei as pegadinhas no tapete.','Mum rang the little bell. The puppy took off with the ball. I left the paw prints on the rug.','妈妈摇了摇铃铛，小狗追着球跑了出去。地毯上那一串小脚印，我没擦掉。']
+  ],[
+   ['Remédios em ordem, contas em dia. Na página doze do meu discurso, até o robô bocejou.','Medicine sorted, accounts balanced. By page twelve of my speech, even the robot was yawning.','药箱齐全，账目清楚。我的报告刚念到第十二页，连机器人都打起了哈欠。'],
+   ['Mais uma reunião?','Another meeting?','还要开会呀？'],
+   ['Papai chegou e tentou segurar o bocejo. Mamãe fechou a pasta. “Posso pegar a página doze?”','Dad got home and tried to hide a yawn. Mum closed her folder. “May I borrow page twelve?”','爸爸回到家，拼命忍住哈欠。妈妈合上文件夹：“第十二页能借我一下吗？”'],
+   ['A frota de papel','The paper fleet','纸船舰队'],
+   ['Ela dobrou um barquinho. Papai fez outro. Quando o robô acordou, o relatório inteiro navegava pelo rio.','She folded a boat. Dad made another. When the robot woke up, my whole report was sailing down the river.','她折了一只船，爸爸又折了一只。等机器人醒来，整份报告都在河上漂了。']
+  ],[
+   ['Fiz torres de moedas e guardei cada botão. Do alto do banco dava pra ver a cidade inteira. Vazia.','I built towers of coins and saved every button. From the top of the bank I could see the whole town. Empty.','硬币摞成了塔，纽扣一颗也没花。站在银行顶上，我看得见整座城。街上一个人也没有。'],
+   ['Uma fortuna','A fortune','这么多钱'],
+   ['Papai chegou e perdeu a conta das moedas. Mamãe contou os passageiros do ônibus. “Nenhum?”','Dad came home and lost count of the coins. Mum counted the passengers on the bus. “Nobody?”','爸爸下班回来，数硬币数花了眼。妈妈数了数巴士上的乘客：“一个都没有？”'],
+   ['Quatro botões azuis','Four blue buttons','四颗蓝纽扣'],
+   ['Abrimos o cofre. Quatro botões viraram rodas. O Ursinho ganhou a primeira volta e papai já pediu a próxima.','We opened the vault. Four buttons became wheels. Teddy got the first ride. Dad called dibs on the next one.','我们打开金库，拿四颗纽扣做了车轮。小熊坐了第一趟，爸爸已经排在后面了。']
+  ],[
+   ['A ponte ficou torta e o ônibus perdeu a tinta. Mas ainda faltava uma viagem antes de guardar os brinquedos.','The bridge was crooked and the bus had chipped paint. Still, we had one trip left before bedtime.','桥有点歪，巴士也掉了漆。可收玩具之前，我还有最后一趟车要开。'],
+   ['Ainda dá tempo?','Are we too late?','还赶得上吗？'],
+   ['Ouvi a chave na porta. Mamãe e papai chegaram sem fôlego. “A gente perdeu o último ônibus?”','I heard the key in the door. Mum and Dad came in out of breath. “Did we miss the last bus?”','门锁响了。爸妈气喘吁吁地跑进来：“我们错过末班车了吗？”'],
+   ['Dois lugares','Two seats','两个空位'],
+   ['“Eu guardei dois lugares.” Sentamos no tapete, ombro a ombro. Pela primeira vez, fizemos a linha inteira juntos.','“I saved you two seats.” We sat shoulder to shoulder on the rug. For the first time, we rode the whole route together.','“我给你们留了两个座位。”我们肩挨着肩坐在地毯上。第一次，一家人一起把全程走完了。']
+  ],
+  [
+   ['A poeira cobriu o ponto. O Ursinho fez a mala e seguiu os outros brinquedos pro quarto do meu irmão.','Dust buried the bus stop. Teddy packed his case and followed the other toys into my brother’s room.','灰尘埋住了车站。小熊提着行李箱，跟着玩具们搬去了哥哥的房间。'],
+   ['A mala do Ursinho','Teddy’s suitcase','小熊的行李'],
+   ['Mamãe chegou e achou uma meia do Ursinho na porta. Papai se abaixou pra me ouvir. “Ele vai voltar?”','Mum came home and found Teddy’s sock by the door. Dad knelt down as I asked, “Will he come back?”','妈妈回家时在门口捡到了小熊的袜子。爸爸蹲下来，听我小声问：“他还会回来吗？”'],
+   ['Um caminho de volta','A way back','回家的路'],
+   ['Papai varreu, mamãe segurou a pá. Eu limpei o ponto. De manhã havia duas patinhas na calçada.','Dad swept and Mum held the dustpan. I scrubbed the bus stop. By morning two paw prints had appeared.','爸爸扫地，妈妈拿簸箕，我把车站擦干净。第二天早上，人行道上多了两个小爪印。']
+  ],[
+   ['Os brinquedos marcharam até a prefeitura. Tirei a faixa e passei pro Ursinho. Ficou um pouco grande.','The toys marched to City Hall. I took off my sash and gave it to Teddy. It was a bit big on him.','玩具们举着牌子走到市政府。我摘下绶带，交给新市长小熊。对他来说有点长。'],
+   ['O novo prefeito','The new mayor','新市长'],
+   ['Mamãe chegou e ajustou a faixa dele. Papai viu minha cara. “E agora, quem vai dirigir o ônibus?”','Mum got home and fixed his sash. Dad saw my face. “So who’s going to drive the bus now?”','妈妈回来帮小熊系好了绶带。爸爸看了看我的脸：“那现在，谁来开巴士呀？”'],
+   ['Primeiro dia ao volante','My first shift','司机第一天'],
+   ['Pus o boné. “Pra onde, prefeito?” O Ursinho apontou pra mamãe e papai. Fomos buscar os dois.','I put on my cap. “Where to, Mayor?” Teddy pointed at Mum and Dad. We went to pick them up.','我戴上司机帽：“市长先生，去哪儿？”小熊指了指爸爸妈妈。我们开车去接他们。']
+  ],[
+   ['O porquinho ficou vazio. Acabou até a fita que segurava o telhado da prefeitura. Fechamos as portas.','The piggy bank was empty. Even the tape holding City Hall together ran out. We closed the doors.','存钱罐空了。连粘市政府屋顶的胶带都用完了。只好关门了。'],
+   ['No fundo da pasta','Inside the folder','文件夹里'],
+   ['Papai chegou, sentou comigo e procurou nos bolsos. Nada. Mamãe abriu a pasta e tirou um clipe.','Dad came home, sat beside me and checked his pockets. Nothing. Mum opened her folder and found a paper clip.','爸爸下班回来，陪我坐下，翻遍了口袋。什么都没有。妈妈打开文件夹，取下一枚回形针。'],
+   ['Uma dobrinha','One little fold','折一下'],
+   ['Dobramos a caixa do ônibus. Com o clipe, o telhado ficou de pé. Nossa nova prefeitura cabe na minha mão.','We folded the box the bus came in. The clip held the roof up. Our new City Hall fits in my hand.','我们把装巴士的纸盒折了折，用回形针夹住屋顶。新市政府只有我的手掌那么大。']
+  ],[
+   ['Lá do alto da roda-gigante, vi o primeiro cavalinho. O desfile deu meia-volta pra coroar o rei do carnaval!','From the Ferris wheel I spotted our very first carousel horse. The parade turned back to crown the king of carnival!','从摩天轮顶上，我认出了第一匹小木马。游行队伍掉了个头，给它戴上了嘉年华的王冠！'],
+   ['Dois na fila','Two more in line','又来两位'],
+   ['Papai chegou imitando um cavalo. Mamãe fez uma reverência pro rei. “Ainda tem ingresso pra gente?”','Dad trotted in like a horse. Mum curtsied to the king. “Any tickets left for us?”','爸爸学着小马的样子跑进门，妈妈向国王行了个礼：“还有我们的票吗？”'],
+   ['Só mais uma volta','One more ride','再转一圈'],
+   ['Dei meus dois ingressos a eles. A música parou e, dessa vez, foram os dois que pediram: “Só mais uma volta!”','I gave them my two tickets. When the music stopped, this time it was Mum and Dad asking for one more ride.','我把两张票递给他们。音乐停了，这回嚷着“再转一圈”的，是爸爸和妈妈。']
+  ],[
+   ['Uma borboleta pousou na placa da reserva. Devolvi a chave da cidade e ganhei um envelope de sementes.','A butterfly landed on the reserve sign. I handed back the city key and the kids gave me a packet of seeds.','蝴蝶停在保护区的木牌上。我交还了城市钥匙，孩子们送给我一小袋花种。'],
+   ['Um lugar ao sol','A sunny spot','阳光最好的地方'],
+   ['Mamãe chegou e abriu a mão pra receber as sementes. Papai correu pra abrir a cortina. “Aqui bate sol cedo!”','Mum came home and held out her hand for the seeds. Dad pulled back the curtain. “Morning sun, right here!”','妈妈一回家就伸手来接花种。爸爸跑去拉开窗帘：“这儿最早晒到太阳！”'],
+   ['Um jardim de verdade','A real garden','真的发芽了'],
+   ['Regamos juntos antes do trabalho. Quando a primeira folha nasceu, o Ursinho já estava na janela, esperando a borboleta.','We watered it together before work. When the first leaf opened, Teddy was at the window waiting for the butterfly.','每天上班前，我们一起浇水。第一片叶子冒出来时，小熊已经坐在窗台上，等那只蝴蝶了。']
+  ]
+ ];
+ return (id,index,lang)=>{
+  const rows=stories[id],i=lang==='zh'?2:lang==='en'?1:0;
+  return [index?rows[index*2-1][i]:Legacy.endings(lang)[id-1].title,rows[index*2][i]]
+ }
+})();
+
+// Objects are drawn in local coordinates. Moving parts (axles, gondolas,
+// pendants, wings, and the family) are nested independently of their poses.
+const homeArt=(()=>{
+ const {ink,navy,milk,white,gold,sun,red,wine,green,mint,sky,blue,pink,lilac,wood,skin,hair,none,
+  rep,r,e,d,p,l,at,anim,defs,star,badge,heart,cloud,shine,skyline,bridge,tower,bus,car,eyes,smile,head,child,parent,
+  coin,letter,note,bear,clock,palm,sign,block,flower,plant,moon,button,butterfly,books,boat,ball,bell,dice,robot,trainTicket,
+  band,smallCity,box,waves,fluff,tip,merry,shop,horn}=Carpet.studio;
+ const shadow=(x,y,w)=>e(x,y,w,Math.max(5,w*.11),'#45244545');
+ const prop=(x,y,z,item,angle=0)=>at(x,y,z,anim('pop',item),angle);
+ const float=(x,y,z,item,angle=0)=>at(x,y,z,anim('hover',item),angle);
+ const twinkle=(x,y,z=1)=>at(x,y,z,anim('glint',star(0,0,1.1)+star(32,-16,.5,sun)));
+ const flag=(x,y,z=1)=>at(x,y,z,l('M0 0V-86',ink,6)+anim('flap',p('M1 -85L63 -65L1 -42Z',red,4)+d(15,-64,5,sun)));
+ const clrs=[gold,red,mint,pink,sky,lilac];
+ const party=(n=27,edges=false)=>rep(n,j=>{
+  const x=edges?[29,295,720,777][j%4]+j*47%31-16:11+(j*137+j*j*13)%774;
+  const strip=at(0,0,.83,r(-4,-10,9,20,clrs[j%6],3,1.8),j*113%180);
+  return at(x,9+(j*47+j*j*29)%318,1,anim('rain'+j%3,strip))
+ });
+ const garland=()=>l('M-4 18Q205 135 403 0Q585 147 804 16')+rep(2,j=>at(400*j,0,1,rep(10,k=>{
+  const x=k*40+19,t=x/400,h=18*(1-t)**2+2*t*(1-t)*(135+j*12)+16*t*t-(j?18*(1-t)**2:16*t*t);
+  return at(x,h,1,anim('flap',p('M-15 0H15L1 26Z',clrs[(k+2*j)%6],3)),30-6.4*k)
+ })));
+ function pig(emotion=0){
+  return l('M76 -17C126 -20 119 -59 98 -49C83 -37 114 -19 128 -38',ink,11)+l('M76 -17C126 -20 119 -59 98 -49C83 -37 114 -19 128 -38','#ff8c94',5)+
+   r(-55,47,29,36,pink,9,5)+r(31,47,29,36,pink,9,5)+e(0,0,93,67,pink,6)+
+   p('M-76 -32L-68 -83Q-42 -79 -32 -52',pink,5)+p('M-63 -47L-61 -70L-46 -54Z',wine)+
+   e(-85,10,24,23,'#ffbfaa',5)+d(-96,8,4,wine)+d(-82,9,4,wine)+e(-42,-13,8,10,ink)+d(-40,-16,3,white)+
+   at(-36,16,.71,smile(emotion))+e(-18,3,10,5,'#ff6a79')+l('M-1 -54H46',ink,7)+badge(45,5,1,milk)
+ }
+ const money=(x,y,n,z=1)=>at(x,y,z,rep(n,j=>at(0,-14*j,1,r(-44,-10,88,18,gold,7,4)+e(0,-9,44,10,sun,4)+l('M-33 -2V4M-25 -1V4',wood,2))));
+ function ribbonBear(){
+  return bear()+l('M44 27L-35 80',ink,25)+l('M44 27L-35 80',green,19)+l('M44 27L-35 80',gold,10)+l('M44 27L-35 80',blue,5)+badge(4,55,.55,sun)
+ }
+ const hat=()=>p('M-57 -7C-93 -72 90 -72 61 -7L-47 10Z',blue,5)+r(-56,-12,115,19,navy,6,5)+p('M-54 3Q-21 37 60 3Z',navy,4)+badge(0,-23,.74,sun);
+ const clips=()=>l('M31 16V-36C31 -79 -32 -79 -32 -36V37C-32 73 14 73 14 37V-31C14 -51 -14 -51 -14 -31V30',ink,16)+l('M31 16V-36C31 -79 -32 -79 -32 -36V37C-32 73 14 73 14 37V-31C14 -51 -14 -51 -14 -31V30',sky,8);
+ const suitcase=()=>r(-24,-52,48,28,none,6,9)+r(-67,-36,134,90,wood,12,6)+r(-47,-35,16,87,gold,4,4)+r(31,-35,16,87,gold,4,4)+heart(0,6,.78,milk);
+ const sock=()=>p('M-33 -58H19V2Q66 1 58 32Q55 51 1 51Q-36 51 -33 20Z',red,5)+r(-39,-65,64,22,milk,5,4)+l('M-27 -20H14',sun,9)+p('M37 6Q23 20 33 45Q84 28 37 6',milk,4);
+ const crown=()=>p('M-66 -45L-23 -20L0 -59L25 -20L66 -45L53 25H-53Z',gold,6)+
+  r(-57,5,114,24,sun,8,5)+d(-65,-45,10,milk,4)+d(65,-45,10,milk,4)+d(0,-60,11,sun,4)+p('M0 -19L15 -4L0 13L-15 -4Z',red,4);
+ const horse=()=>p('M-76 67Q-64 18 -65 -33Q-54 -84 -5 -56L17 -72L30 -43L71 -11Q83 20 56 24L9 12L35 67Z',milk,6)+
+  p('M-63 71Q-107 43 -73 13Q-106 -11 -69 -33Q-54 -93 7 -53Q-47 -45 -28 64Z',red,5)+l('M-69 27L-52 12M-71 -7L-55 -15',gold,5)+
+  d(19,-21,8,ink)+d(22,-23,3,milk)+l('M50 -22L33 14M39 4Q-8 59 -78 21',green,6)+d(62,2,4,ink)+badge(-6,21,.64,gold);
+ const visor=(x,y,z=1)=>at(x,y,z,anim('nod',horse()+anim('award',at(-23,-64,.82,crown(),-9))));
+ function fairground(x,y,z=1){
+  const cabins=rep(8,j=>at(0,0,1,l('M0 0V-121',milk,5)+at(0,-120,1,anim('counter',at(0,0,1,
+    r(-24,-18,48,39,milk,15,5)+r(-19,-12,38,20,sky,8,3)+r(-27,0,54,23,clrs[j%6],8,4)+d(0,10,5,milk),-j*45))),j*45));
+  return at(x,y,z,l('M-85 163L0 0L85 163',ink,26)+l('M-85 163L0 0L85 163',red,16)+
+   anim('spin',d(0,0,120,none,19)+l('M0 -120A120 120 0 1 0 .01 -120',gold,11)+cabins)+d(0,0,35,milk,6)+badge(0,0,1.06))
+ }
+ function civic(closed=false,paper=false){
+  const c=paper?'#ffdfa1':milk;
+  return r(-124,-26,248,143,c,6,6)+r(-32,33,64,76,green,4,5)+l('M0 37V108',ink,4)+
+   rep(4,j=>at([-110,-53,53,110][j],40,1,r(-11,-61,22,122,c,3,4)+r(-17,52,34,15,gold,3,4)))+
+   r(-134,102,268,23,red,3,5)+p('M-146 -37L0 -124L146 -37Z',paper?gold:red,6)+
+   r(-144,-39,288,21,c,5,5)+badge(0,-71,1.23,sun)+
+   (closed?l('M-68 13L68 92M-68 92L68 13',ink,19)+l('M-68 13L68 92M-68 92L68 13',wood,12)+at(0,41,.96,r(-21,-25,42,52,none,18,10)+r(-32,1,64,53,gold,6,5)+d(0,21,8,ink)+l('M0 20V38',ink,6)):'')
+ }
+ const bench=()=>r(-67,-35,134,35,wood,6,4)+r(-66,0,12,37,ink,3)+r(54,0,12,37,ink,3)+r(-76,-3,152,17,gold,4,4);
+ const tree=(x,y,z,c=mint)=>at(x,y,z,r(-8,-56,16,56,wood,4,4)+d(0,-78,49,c,5)+p('M-41 -69Q7 -43 41 -77Q31 -30 0 -34Q-32 -33 -41 -69','#103e5f40')+l('M-26 -87Q-24 -98 -10 -105',milk,6));
+ const paw=()=>e(0,5,17,13,ink)+d(-19,-9,7,ink)+d(0,-18,8,ink)+d(19,-9,7,ink);
+ const dog=()=>r(-38,20,76,62,'#ffb664',29,4)+d(-28,74,15,wood,5)+d(28,74,15,wood,5)+anim('nod',r(-59,-62,118,119,'#ffb354',46,6)+e(-61,-5,23,51,wood,5)+e(61,-5,23,51,wood,5)+eyes(0,-12,.92)+e(0,25,42,30,milk,4)+e(0,14,13,8,ink)+at(0,32,.85,smile()));
+ const broom=()=>l('M-5 -104V36',ink,18)+l('M-5 -104V36',wood,10)+p('M-24 8H16L52 91H-56Z',gold,5)+r(-32,14,55,19,red,4,4)+l('M-24 58L-31 84M-5 50V83M12 58L19 84',wood,4);
+ const chart=()=>r(-77,-90,154,181,wood,9,6)+r(-64,-78,128,155,milk,5,4)+r(-34,-100,68,26,blue,6,4)+rep(3,i=>r(-47+i*34,-12-i*21,23,49+i*21,[red,gold,green][i],3,3))+l('M-48 58H40',ink,6);
+ const trouble=()=>r(-46,-37,92,66,milk,6,5)+l('M-21 -19L21 12M21 -19L-21 12',red,10)+r(-4,32,8,52,wood,2,3);
+ const flare=()=>at(0,0,1,anim('glint',shine(0,0,.86)));
+ const seed=()=>r(-58,-68,116,145,'#ffdfa1',5,6)+r(-57,-70,114,28,milk,5,5)+flower(0,11,.86,pink);
+ const sprout=()=>r(-72,33,144,25,gold,6,5)+p('M-66 60L-45 124H45L66 60Z',wood,5)+heart(0,91,.67,milk)+
+    anim('grow',l('M0 32Q-3 -17 5 -61',green,8)+p('M-2 8Q-72 5 -72 -43Q-6 -47 -2 8M0 -22Q5 -79 79 -76Q74 -22 0 -22Z',mint,5)+l('M2 -23L44 -56M-2 8L-46 -22',green,4));
+ function flutter(x,y,z){
+  return at(x,y,z,anim('float',anim('wing',butterfly())))
+ }
+ const zip=(x,y,z,art)=>at(x,y,z,anim('roll',art));
+ const handBill=()=>r(-94,-97,188,194,milk,8,6)+r(-83,-85,166,156,sky,3)+at(0,19,.87,head())+r(-83,58,166,27,red,4,3)+rep(3,j=>badge((j-1)*43,71,.7,sun));
+ const wheelBus=()=>bus(gold)+at(-64,48,.31,anim('hub',button()))+at(66,48,.31,anim('hub',button()));
+ const driver=()=>child(0,false)+at(-7,-78,1.13,hat(),-6);
+ const patch=()=>e(0,0,98,21,ink,4)+e(0,-5,78,13,navy)+l('M-61 -3L-25 -8M61 2L39 6',ink,4);
+ const spinCoin=(x,y,z)=>at(x,y,z,anim('wing',coin()));
+ const gust=(x,y,z)=>at(x,y,z,anim('glide',l('M-94 -24H15Q61 -30 38 -53Q27 -59 17 -47M-68 0H97M-23 24H46Q76 30 56 48',milk,8)));
+ const skySet=[null,['#4dc4d3','#ffed93'],['#55b9ec','#fff1b4'],['#ff907e','#ffe8a0'],['#ce86a9','#ffbf84'],['#76bfc3','#effec1'],['#78acd5','#ffe5ac'],['#616696','#f8b780'],['#494688','#ffab7c'],['#9c8292','#f7c492'],['#8997cf','#fbd497'],['#656693','#e39d95'],['#434582','#ef8694'],['#48c6cd','#ffecb4']];
+ function outdoors(n){
+  const dusk=[7,8,11,12].includes(n),[a,b]=skySet[n];
+  const celestial=dusk?at(102,88,.71,moon()):d(645,87,65,'#fff2b7');
+  return defs(a,b)+r(0,0,800,380,'url(#sky)')+celestial+anim('cloud',cloud(116,132,.97,'#fff8df99')+cloud(625,112,.86,'#fff8df99'))+
+    skyline(800,289,dusk?'#574572':'#448297',dusk?'#333654':'#326384',dusk?gold:'#96d8ca')+
+    p('M-10 262Q425 201 810 255V330H-10Z',dusk?'#346571':green,4)+
+    r(-6,281,812,105,navy,3,5)+rep(10,j=>r(15+80*j,349,43,7,milk,3))+
+    l('M0 376H800',gold,7)
+ }
+
+ function change(n){
+  switch(n){
+   case 1:return tower(93,278,1.3,red,125)+tower(209,278,.88,sun,103)+tower(715,278,1.4,mint,116)+
+    float(469,151,1.22,pig(2),9)+twinkle(585,76)+
+    rep(3,j=>float(76+65*j,77-j%2*22,.85,heart(0,0,1.2,red),j*10-15))+
+    zip(336,280,1.04,bus())+at(605,255,.8,bear());
+   case 2:return at(386,166,1.24,bridge())+twinkle(289,46)+twinkle(496,73)+
+    tower(87,260,1.05,mint,123)+tree(630,283,1.12)+tree(726,280,.86,gold)+
+    at(639,216,.73,pig())+spinCoin(657,98,.77)+money(734,278,6,.85)+
+    zip(354,189,.82,bus())+zip(199,278,.96,car(gold))+at(493,280,.77,bear());
+   case 3:return garland()+float(379,116,.74,note(),-8)+float(478,103,.51,note(),18)+
+    at(116,246,.92,anim('dance',bear()),-10)+at(656,228,1.05,anim('dance',robot()),9)+
+    party(33)+at(382,217,1,anim('roll',at(5,-76,.76,child())+at(-97,-52,.63,horn(),-160)+at(0,50,1.5,car(red))));
+   case 4:return money(124,270,10,1.01)+money(213,267,7,.93)+
+    prop(371,133,1.12,handBill(),-7)+twinkle(236,65)+
+    at(553,222,1.01,anim('bump',bus()),16)+at(606,313,1,patch())+at(740,241,.72,bear(),9)+
+    float(150,88,.96,coin())+prop(464,85,1.81,badge(0,0,1,sun));
+   case 5:return rep(5,j=>tree(66+j*167,255,1.06,j%2?mint:'#8dc868'))+
+    rep(4,j=>at(149+167*j,270,.87,bench()))+at(395,214,.7,bear())+at(391,84,.68,clock())+
+    rep(3,j=>at(28+j*249,298,1,l('M0 -30Q124 68 249 -30',ink,13)+l('M0 -30Q124 68 249 -30',red,7)))+
+    rep(4,j=>at(28+j*249,298,.97,l('M0 -41V38M-14 37H14',ink,9)+d(0,-39,12,gold,4)))+
+    anim('glint',star(103,106,.93)+star(686,141,.92)+star(459,238,.74));
+   case 6:return at(165,196,.85,civic())+r(140,99,50,51,milk,11,4)+l('M165 109V139M150 124H180',red,10)+
+    money(711,275,8,.97)+at(567,224,.94,anim('sleep',robot()),11)+
+    float(618,112,.73,e(0,0,21,16,white,4))+float(660,78,.89,e(0,0,25,21,white,4))+
+    at(359,139,1.01,child(0,true))+at(392,268,1,chart(),-7)+palm(327,242,.91);
+   case 7:return at(387,165,1.12,civic())+coin(387,86,.85)+
+    rep(3,j=>money(25+j*76,295,8+j*3,.95))+money(621,293,9)+money(706,293,14)+
+    float(123,120,.9,coin(),-12)+spinCoin(594,81,.86)+at(478,290,.77,button(),-10)+
+    at(229,279,.77,button(),31)+anim('glide',gust(407,324,.73));
+   case 8:return at(345,185,1.28,bridge(),-6)+at(184,254,.64,band(),22)+at(560,211,.68,band(),-6)+
+    tree(734,273,1.14)+tree(74,267,.86,gold)+at(431,153,.98,anim('roll',bus(wine)+at(-33,27,.25,band())),-6)+
+    at(659,278,.74,bear(),-10)+twinkle(536,74)+star(160,36,.92);
+   case 9:return tower(70,276,1.1,gold,100)+tower(174,280,1,red,140)+at(385,181,.95,sign(),-18)+
+    at(595,221,1,anim('walk',bear()+at(68,52,.71,suitcase(),5)))+
+    at(360,281,.47,sock(),58)+at(218,239,1.09,anim('hover',fluff()))+gust(181,83,.85)+gust(542,108,.55);
+   case 10:return at(402,161,1.06,civic())+at(126,206,.97,anim('walk',robot()))+at(654,224,1.11,dog())+
+    at(227,122,1.05,anim('dance',trouble()),-12)+at(553,116,.94,anim('dance',trouble()),13)+
+    at(391,206,1.39,anim('award',ribbonBear()))+twinkle(482,131);
+   case 11:return at(368,169,1.1,civic(true))+at(138,207,1.02,anim('wobble',pig(1)),16)+
+    at(615,245,.75,anim('wobble',wheelTape()),-15)+tree(756,284,.77,lilac)+
+    gust(641,103,.63)+at(466,317,.58,anim('glide',letter()),13);
+   case 12:return fairground(245,150,.97)+at(603,176,1.18,merry())+at(545,247,1.14,visor(0,0))+
+    at(110,263,.77,anim('dance',bear()))+twinkle(659,58)+twinkle(404,99)+party();
+   case 13:return tree(83,311,1.72,'#83c474')+tree(668,266,1.86)+tree(745,298,1.13,gold)+
+    r(339,143,22,177,wood,6,4)+r(238,148,226,102,'#ffd682',13,6)+flower(350,198,.87,pink)+
+    flowers(15,325,7,120)+at(534,251,.9,seed(),14)+flutter(401,84,.76)+twinkle(245,77);
+  }
+ }
+ function flowers(x,y,n,dx){
+  return rep(n,j=>at(x+j*dx,y,1,anim('sway',l('M0 0V-49',green,7)+flower(0,-50,.66,[pink,milk,gold][j%3])),j%2?-9:8))
+ }
+ const wheelTape=()=>d(0,0,61,milk,5)+d(0,0,47,wood,4)+d(0,0,36,navy,4)+p('M42 -44L110 6L97 27L57 -1',milk,5);
+ const surprise=(x,y,z)=>at(x,y,z,anim('pop',p('M-13 -50Q-13 -62 0 -62Q13 -62 13 -50L6 -10H-6Z',sun,4)+d(0,5,8,sun,4)),14);
+ // Return to the very same kitchen as the opening. The ID lanyards and
+ // folders disappear once the parents sit down to play.
+ function kitchen(n){
+  return defs(...skySet[n])+r(0,0,800,380,'url(#room)')+rep(21,j=>r(40*j,0,13,380,'#ffffff17'))+
+   r(-24,-13,293,239,wood,6,6)+r(-16,-14,267,220,'url(#sky)',0,4)+skyline(240,205,'#453856',ink,sun)+
+   star(88,67,.84)+star(49,39,.48)+r(96,0,12,206,milk,0,4)+r(-12,203,290,26,milk,4,4)+
+   r(421,-10,408,386,wood,0,6)+r(441,-8,388,370,navy,0,5)+r(469,26,305,309,'#356389',18,5)+
+   at(347,83,.86,clock())
+ }
+ const desk=(y,c='url(#floor)')=>r(-10,y,820,397-y,c,0,6)+l('M0 '+(y+9)+'H800',milk,4);
+ const faces=[
+  null,['oh','smile',2],['oh','oh',0],['oh','sneeze',2],['worry','laugh',2],['oh','oh',2],['smile','yawn',2],['worry','oh',1],
+  ['oh','oh',0],['worry','worry',1],['smile','worry',1],['smile','worry',1],['laugh','laugh',0],['smile','laugh',0]
+ ];
+ function arrival(n){
+  const [mom,dad,kid]=faces[n],left=[3,5,6,8,9,12,13].includes(n);
+  const lean=[2,5,7,9].includes(n);
+  const adult=(m,x,y,z,a)=>at(x,y,z,anim(m?'mum':'dad',anim(!m&&n===3?'sneeze':m&&n===12?'bow':'breathe',parent(m,m?mom:dad))),a);
+  const people=adult(!left,677,lean?136:123,1.04,lean?-11:5)+adult(left,486,lean?167:141,1.04,lean?-14:-5);
+  const kidArt=at(164,176,1.29,child(kid,n!==10),kid===1?-7:6);
+  return kitchen(n)+people+kidArt+desk(284)+palm(85,290,1.07)+palm(243,291,1.05)+reaction(n)
+ }
+ function reaction(n){
+  switch(n){
+   case 1:return at(349,221,.78,anim('wobble',pig(2)),155)+palm(432,242)+at(353,314,.53,anim('drop',coin()))+
+    surprise(583,110,.69)+at(631,304,.77,bus());
+   case 2:return at(335,290,.78,bridge())+zip(326,296,.45,bus())+at(96,319,.52,robot())+
+    surprise(571,112,.68)+twinkle(265,102)+at(705,315,.6,pig());
+   case 3:return party(30,true)+at(412,312,.77,anim('wobble',horn()),-9)+at(678,298,.64,bear(),7)+
+    gust(604,182,.4)+surprise(271,194,.76);
+   case 4:return at(333,255,.97,handBill(),-14)+at(476,281,.76,bear(),9)+at(661,310,.65,bus(),9)+
+    at(694,353,.52,patch())+surprise(574,133,.67);
+   case 5:return tree(43,333,.87)+at(191,324,.57,bench())+at(338,291,.74,bell(),-8)+
+    at(617,293,.84,anim('sleep',dog()))+float(755,306,.34,ball())+star(292,171,.72);
+   case 6:return at(95,327,.66,books())+at(327,269,.92,chart(),11)+palm(256,256)+palm(413,241)+
+    at(565,288,.73,anim('sleep',robot()),11)+at(738,315,.55,books())+float(748,95,.78,e(0,0,17,12,milk,4));
+   case 7:return money(70,345,5,.65)+money(301,346,10,.87)+money(399,346,7,.84)+money(746,348,9,.96)+
+    at(565,300,.74,bus())+surprise(577,119,.67)+at(176,324,.54,button());
+   case 8:return at(201,304,.9,bus(wine)+at(-44,24,.21,band()))+surprise(601,117,.88)+
+    at(534,319,.64,trainTicket(),8)+at(684,306,.74,trainTicket(),-11)+at(307,186,.73,shine(0,0));
+   case 9:return at(134,310,.8,suitcase(),-4)+at(426,254,.95,anim('hover',sock()),20)+palm(475,256)+
+    at(704,292,.66,fluff())+l('M183 208L186 219',sky,6);
+   case 10:return at(348,247,1.05,ribbonBear(),-6)+at(445,266,.98,palm(0,0),-5)+
+    at(642,315,.7,bus(red))+at(82,338,.67,hat(),-14)+float(591,82,.77,heart(0,0,1,milk));
+   case 11:return at(146,307,.63,pig(1))+at(580,302,.75,box())+
+    at(383,211,.8,anim('glint',clips()),27)+palm(422,255)+twinkle(328,170)+at(735,312,.46,wheelTape());
+   case 12:return visor(307,286,.84)+at(118,317,.78,trainTicket(),-8)+at(182,321,.73,trainTicket(),14)+
+    float(571,80,.58,note(),15)+at(646,300,.84,merry())+party(15,true);
+   case 13:return at(312,254,.82,seed(),32)+palm(263,255)+palm(411,256)+
+    rep(4,i=>at(365+i*14,273,1,anim('seed'+i%2,e(0,0,5,8,wood,2)),32))+flutter(91,57,.44)+flowers(613,349,3,64)
+  }
+ }
+
+ function together(n){
+  const dawn=n===13||n===9;
+  const window=defs(...(dawn?['#89dbe0','#fff7be']:['#534d94','#f29578']))+
+   r(0,0,800,380,'url(#sky)')+(dawn?d(719,68,55,sun)+anim('cloud',cloud(125,71,.88)):at(714,64,.57,moon())+star(90,34,.8)+star(104,82,.43))+
+   skyline(800,245,dawn?'#68b0b5':'#453955',dawn?'#5294a1':'#322b4d',dawn?milk:sun)+
+   r(0,211,800,65,milk,0,4)+r(26,0,19,234,wood,0,4)+r(755,0,19,234,wood,0,4);
+  const reverse=[4,6,9,10,13].includes(n);
+  const adult=(m,x,y,a)=>at(x,y,1.01,anim(n===3?'dance':'breathe',parent(m,[7,8,12,5,3].includes(n)?'laugh':'smile',true)),a);
+  const jacket=n===10?driver():child(n===9?2:0,false);
+  const snug=n===8||n===9||n===11,arms=snug?
+   l('M161 180Q190 214 325 207M640 180Q573 218 482 207',ink,42)+
+   l('M161 180Q190 214 325 207',reverse?green:navy,34)+l('M640 180Q573 218 482 207',reverse?navy:green,34):'';
+  const parents=adult(!reverse,snug?260:211,snug?120:132,snug?13:8)+adult(reverse,snug?543:590,snug?120:128,snug?-14:-9);
+  const cloth=dawn?'#66c2ad':n===6?'#6ed8ea':n===12?'#9b81cb':'#e57059';
+  return window+parents+arms+
+   at(401,snug?151:n===10?144:134,n===10?.99:1.07,jacket,reverse?-5:5)+
+   desk(226,cloth)+rep(23,i=>at(36*i,363,1,p('M0 -8L14 0L0 8L-14 0Z','#ffefb6')))+
+   p('M33 339L124 241H680L774 339Z',n===6?sky:'#fff2cd',4)+
+   (snug?palm(329,208,.78)+palm(468,207,.78):palm(129,230,1.18)+palm(670,229,1.18))+
+   palm(329,236,.98)+palm(472,235,.98)+
+   endPlay(n)
+ }
+ function endPlay(n){
+  switch(n){
+   case 1:return shadow(385,331,149)+at(131,302,.61,pig())+at(679,277,.72,bus())+
+    prop(396,285,1.07,r(-105,-42,210,84,gold,8,5)+r(-95,-33,190,66,milk,6,4)+rep(3,i=>heart((i-1)*59,0,.87)),4)+
+    spinCoin(219,297,.53)+at(564,300,.65,tip(),12)+twinkle(299,197,.77);
+   case 2:return at(114,278,.56,civic())+l('M111 329Q134 339 218 303T414 307T680 299',red,11)+
+    at(549,281,.5,bridge())+zip(364,255,.68,bus())+at(705,277,.63,shop())+twinkle(287,73)+twinkle(497,38);
+   case 3:return at(660,270,.79,anim('dance',bear()))+at(409,283,.67,anim('roll',horn()),-4)+
+    rep(35,i=>at(196+i*47%386,304+i*19%39,1,anim('rain'+i%3,r(0,0,6,13,clrs[i%6],2)),75))+
+    at(229,228,1.1,anim('sweep',broom()),25)+float(720,141,.62,note(),13)+float(82,117,.72,note(),-18);
+   case 4:return shadow(171,331,97)+at(119,297,.5,handBill(),-11)+at(399,307,.95,patch())+
+    at(402,292,.98,anim('award',badge(0,0,2.3,sun)))+at(655,269,.84,anim('dance',bear()))+
+    at(327,260,.74,anim('cross',bus()))+twinkle(520,264,.68);
+   case 5:return at(135,276,.66,anim('wobble',bell()),14)+rep(5,i=>at(218+i*65,316+9*(i%2),.62,paw(),80))+
+    at(495,263,.83,anim('chase',dog()))+at(652,278,.58,anim('bounce',ball()))+twinkle(280,40);
+   case 6:return l('M45 326Q148 291 332 326T763 326',white,4)+
+    at(107,293,.55,chart(),-15)+at(685,282,.75,anim('nod',robot()))+
+    zip(252,316,.51,boat())+zip(501,264,.69,boat())+at(396,293,.59,anim('hover',boat()),-7)+twinkle(310,82,.67);
+   case 7:return at(123,302,.5,lidDoor())+at(686,298,.65,button(),-8)+
+    zip(379,274,.88,at(-48,-88,.51,bear())+wheelBus())+twinkle(505,83)+float(285,95,.63,heart(0,0,1));
+   case 8:return tree(88,326,.81)+tree(742,314,.88,gold)+
+    at(379,287,.97,anim('ride',bus(wine)+at(-45,25,.27,band())))+at(607,293,.52,sign())+
+    float(292,83,.77,heart(0,0,1))+float(500,68,.92,heart(0,0,1));
+   case 9:return at(163,264,.74,anim('sweep',broom()),23)+
+    at(387,277,.91,anim('tracks',at(-43,-8,1.05,paw(),-12)+at(37,4,1.12,paw(),8)))+
+    at(581,264,.85,sign())+at(714,275,.57,suitcase())+twinkle(461,273)+twinkle(303,187,.64);
+   case 10:return at(187,270,.84,anim('bow',ribbonBear()))+
+    at(481,289,.91,anim('ride',bus(red)))+at(637,290,.64,sign(),6)+float(289,67,.83,note(),-6)+twinkle(508,135);
+   case 11:return at(178,294,.53,anim('nod',pig()))+at(654,279,.61,box(),6)+shadow(399,330,111)+
+    at(397,270,.55,anim('grow',civic(false,true)))+at(444,220,.45,anim('award',clips()),34)+twinkle(306,217)+twinkle(503,265);
+   case 12:return party(17,true)+fairground(136,254,.55)+at(642,280,.81,anim('dance',merry()))+
+    at(309,294,.55,trainTicket(),-12)+at(508,303,.5,trainTicket(),14)+visor(404,276,.79)+
+    float(508,41,.45,note(),18)+twinkle(296,172);
+   case 13:return shadow(399,338,91)+at(191,276,.72,bear())+at(383,257,.67,sprout())+
+    at(546,295,.57,seed(),11)+flutter(678,152,.6)+flowers(616,338,3,60)+twinkle(297,191,.75);
+  }
+ }
+ const lidDoor=()=>r(-84,-82,168,164,navy,7,6)+r(-69,-68,138,136,sky,9,5)+d(-12,0,41,blue,5)+d(-12,0,30,milk,5)+l('M-12 0L19 -30',ink,10);
+ return function draw(id,frame){
+  const scene=frame===0?outdoors(id)+change(id):frame===1?arrival(id):together(id);
+  return '<g stroke-linecap="round" stroke-linejoin="round">'+scene+'</g>'
+ }
+})();
+
+// Both the prologue and the thirteen homecomings use the same player.
+// A pending result belongs to the term object, never to its saved copy.
 const opening=(()=>{
- let mode='',index=0,timer=0;
+ let mode='',index=0,timer=0,end=0,source='',pending=null,manual=false,previewOpened=false;
  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const cinema=()=>tr('Cinema do Tapete','Carpet Cinema','地毯放映室');
+ const total=3,posters=new Map();
+ let shelfY=0;
+ function thumbnail(id){
+  if(!posters.has(id)){
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" width="800" height="380">'+homeArt(id,0)+'</svg>';
+   posters.set(id,'data:image/svg+xml;base64,'+btoa(svg))
+  }
+  return '<img src="'+posters.get(id)+'" draggable="false" alt="">'
+ }
  function panel(){
   const scenes=[
    [tr('Só mais um pouquinho…','Just a little longer…','再等一小会儿……'),tr('Papai e mamãe trabalham na prefeitura. Hoje levaram serviço pra casa de novo. Meu ônibus de brinquedo ainda espera pelos dois.','Mum and Dad work at City Hall. They brought work home again. My little bus is still waiting for them to come and play.','爸爸妈妈都在市政府上班，今天又把工作带回家了。我的小巴士还在等他们来玩呢。')],
    [tr('Uma ideia no tapete','A city on the rug','地毯上的好主意'),tr('E se eu ajudasse? Montei uma São Paulo de brinquedo no tapete e desenhei uma linha de ônibus até a casa do Ursinho.','What if I could help? I built a toy São Paulo on the rug and drew a bus route all the way to Teddy’s house.','我也想帮帮爸妈！我在地毯上搭了一座玩具圣保罗，给小熊画了一条能坐到家门口的公交线。')],
    [tr('Hoje eu mando na cidade!','My turn to be mayor!','今天我来当市长！'),tr('Ursinho, vamos ajudar todo mundo a chegar mais cedo em casa? Deslize a carta para escolher e carimbe o jornal para ver a cidade mudar.','Teddy, let’s get everyone home in time to play! Swipe a card to choose, then stamp the paper to see our city change.','小熊，我们一起想办法，让大家都能早点回家吧！左右滑卡做决定，在报纸上盖个章，看看小城有什么变化。')]
   ];
-  const [name,line]=scenes[index],last=index===2;
-  return '<section class="comicPage"><div class="comicHead"><b>SÃO PAULO</b><span>0'+(index+1)+' / 03</span>'+btn('game|comic-skip',tr('Pular','Skip','跳过'))+'</div>'+
-   '<div class="comicBox"><svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+Carpet.panel(index)+'</svg><i></i></div>'+
-   '<div class="comicWords"><strong>'+encode(name)+'</strong><p>'+encode(line)+'</p></div>'+
+  const [name,line]=end?homeStories(end,index,lang):scenes[index],last=index===total-1;
+  const finishText=source==='cinema'?tr('Outros finais','More stories','其他故事'):source==='album'?tr('Álbum','Album','纪念册'):end?tr('Ver final','See result','查看结局'):mode?tr('Vamos lá!','Take office','上任！'):tr('Fim','Done','完成');
+  const caption=end?'E'+String(end).padStart(2,'0')+' · '+tr('Em casa','Home','回家'):'SÃO PAULO';
+  const art=end?homeArt(end,index):Carpet.panel(index);
+  const marks='<div class="comicMarks">'+rep(total,i=>'<i class="'+(index===i?'here':'')+'"></i>')+'</div>';
+  return '<section class="comicPage"'+(end?' data-ending="E'+end+'"':'')+' data-scene="'+(index+1)+'"><div class="comicHead"><b>'+caption+'</b><span>0'+(index+1)+' / 03</span>'+btn('game|comic-skip',tr('Pular','Skip','跳过'))+'</div>'+
+   '<div class="comicBox"><svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+art+'</svg><i></i></div>'+
+   '<div class="comicWords" aria-live="polite"><strong>'+encode(name)+'</strong><p>'+encode(line)+'</p></div>'+
    '<div class="comicFoot">'+(index?btn('game|comic-prev',tr('Voltar','Back','上一格')):'<span></span>')+
-    '<div class="comicMarks">'+rep(3,i=>'<i class="'+(index===i?'here':'')+'"></i>')+'</div>'+
-    btn('game|comic-next',last?(mode?tr('Vamos lá!','Take office','上任！'):tr('Fim','Done','完成')):tr('Avançar','Next','下一格'),'gold')+'</div></section>'
+   (end?'<div class="comicPace">'+marks+btn('game|comic-pace',paceText(),'','id="comicPace"')+'</div>':marks)+
+   btn('game|comic-next',last?finishText:tr('Avançar','Next','下一格'),'gold')+'</div></section>'
+ }
+ function paceText(){
+  return manual?tr('Automático','Auto play','自动翻页'):tr('Pausar','Pause','暂停翻页')
+ }
+ function schedule(){
+  clearTimeout(timer);
+  if(manual)return;
+  const delay=end?Math.min(13200,Math.max(7200,homeStories(end,index,lang)[1].length*(lang==='zh'?155:65)+1400)):index===2?10900:9250;
+  timer=setTimeout(()=>{if(menuPage!=='comic')return;if(document.hidden)schedule();else step(1)},delay)
  }
  function draw(){
-  clearTimeout(timer);showMenu('comic',true);
-  if(!reduce())timer=setTimeout(()=>{if(menuPage==='comic'&&!document.hidden)step(1)},index===2?10900:9250)
+  showMenu('comic',true);schedule()
  }
- function start(id){mode=id;index=0;draw()}
+ function start(id){end=0;source='';mode=id;index=0;manual=reduce();draw()}
+ function watch(id,from){
+  if(!Number.isInteger(id)||id<1||id>13)return;
+  if(from==='cinema')shelfY=$('office').querySelector('.filmGrid').scrollTop;
+  end=id;source=from;mode='';index=0;manual=reduce();draw()
+ }
  function finish(){
   clearTimeout(timer);
+  if(end){
+   const back=source;end=0;source='';
+   if(back==='album'||back==='cinema'){
+    showMenu(back,true);
+    if(back==='cinema')$('office').querySelector('.filmGrid').scrollTop=shelfY
+   }else closeMenu();
+   return
+  }
   if(mode){const id=mode;mode='';introGuide.open(id)}
   else showMenu('settings',true)
  }
- function step(d){index=Math.max(0,index+d);if(index>2)finish();else draw()}
+ function step(d){index=Math.max(0,index+d);if(index>=total)finish();else draw()}
+ function pace(){
+  manual=!manual;schedule();
+  const label=$('comicPace');if(label)label.textContent=paceText()
+ }
+ function mount(){
+  const box=$('office').querySelector('.comicBox');
+  let press;
+  box.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   press=[e.clientX,e.clientY];box.setPointerCapture(e.pointerId)
+  };
+  box.onpointercancel=()=>{press=null};
+  box.onpointerup=e=>{
+   if(!e.isPrimary||!press)return;
+   const dx=e.clientX-press[0],dy=e.clientY-press[1];press=null;
+   if(Math.abs(dx)>38&&Math.abs(dx)>1.6*Math.abs(dy))step(dx<0?1:-1)
+  }
+ }
  function key(e){
-  if(e.key==='Escape'){e.preventDefault();finish()}
+  if(e.key==='Escape'){e.preventDefault();finish();return}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+  else if(end&&e.key===' '&&!e.target.matches('button')){e.preventDefault();pace()}
  }
  function action(k){
   if(k==='comic'&&inTitle){start('');return true}
+  if(k==='finale'){
+   if(menuPage==='album'){
+    const id=album.unlockedEnding();if(id)watch(id,'album')
+   }else if(!menuPage&&!inTitle){
+    const s=currentTerm();
+    if(!Mayor.next(s))watch(Legacy.ending(s,plan.metrics,lang).id,'result')
+   }
+   return true
+  }
+  if(menuPage==='cinema'&&k.startsWith('screen-')){
+   if(k==='screen-lang'){lang=({zh:'pt',pt:'en',en:'zh'})[lang];openTitle();showMenu('cinema',true)}
+   else watch(Number(k.slice(7)),'cinema');
+   return true
+  }
   if(menuPage!=='comic'||!k.startsWith('comic-'))return false;
-  if(k==='comic-skip')finish();else step(k==='comic-prev'?-1:1);return true
+  if(k==='comic-skip')finish();
+  else if(k==='comic-pace')pace();
+  else step(k==='comic-prev'?-1:1);
+  return true
  }
- return {action,key,start,panel,finish}
+ function mark(s){
+  if(!inTitle&&!backToWorkshop&&!storyTrial&&!Mayor.next(s))pending=s
+ }
+ function present(s,id){
+  if(!pending||pending!==s)return;
+  pending=null;
+  if(!inTitle&&!menuPage&&!storyTrial&&!backToWorkshop)watch(id,'result')
+ }
+ // Only the opt-in review link shows unearned stories. No synthetic term,
+ // rewards, settings writes or save-game calls in this view.
+ function preview(){
+  if(previewOpened||backToWorkshop||!document.body.dataset.edition)return;
+  previewOpened=true;
+  const language=new URLSearchParams(location.search).get('cinema');
+  if(!['zh','pt','en'].includes(language))return;
+  lang=language;openTitle();showMenu('cinema',true)
+ }
+ function theatre(){
+  const msg=tr('Prévia com spoilers. Não altera o jogo nem a coleção.','Preview with spoilers. Progress and stickers stay unchanged.','含结局剧透。试映不会改动游戏进度或解锁贴纸。');
+  return '<div class="cinemaTop"><h2>'+cinema()+'</h2>'+btn('game|screen-lang',tr('English','中文','Português'))+'</div><p>'+msg+'</p><div class="filmGrid">'+Legacy.endings(lang).map(e=>
+   btn('game|screen-'+e.id,thumbnail(e.id)+'<span><small>E'+String(e.id).padStart(2,'0')+'</small>'+encode(e.title)+'</span>')).join('')+'</div>'+
+   btn('game|back',tr('Menu principal','Main menu','主菜单'),'gold')
+ }
+ return {action,key,start,panel,finish,mount,mark,present,preview,theatre}
 })();
 
 // Per-account saves. Publish the index record LAST, so a second device never
