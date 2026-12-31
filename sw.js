@@ -2,7 +2,7 @@
 // Never intercept account requests, private save data or other Pages projects.
 'use strict';
 const files={
-  "index.html": "f0518189fdb654e13f3d950c8814ffed12102d5493c43affcb68080511185fbe",
+  "index.html": "a73169af3a9d6736a3fec6d66bd7216d68f5a9435e7d1140928f2440cc12f238",
   "manifest.webmanifest": "c87450b1402d3ecfa7cd1f1a7937630da7e9a08727f12db03d543a3a1ff0bcc7",
   "icon-192.png": "973a4d9787633106f2ef7d3be685caf347b5aef9fbdb8fdc7acccc7134496134",
   "icon-512.png": "7f6e697430f8d18a06b8707ba8ab97a72de6a7719138fdc5f7ade93bff471481",
@@ -10,7 +10,7 @@ const files={
   "apple-touch-icon.png": "f5abefe0b83e57c440808fae4db5aeb529252b68f9adacf7427e62a84bdcc178"
 };
 const prefix='marcos-offline:'+self.registration.scope+':';
-const bucket=prefix+'ca3093f7757fbd9f7e04';
+const bucket=prefix+'a56bcb2874fd18baa825';
 const root=new URL(self.registration.scope);
 const key=name=>new URL(name,root).href;
 const keys=Object.keys(files);
