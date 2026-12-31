@@ -1,5 +1,179 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marcos da Cidade · São Paulo</title>
+<link data-install-shell rel="manifest" href="./manifest.webmanifest">
+<link data-install-shell rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link data-install-shell rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta data-install-shell name="theme-color" content="#12695d">
+<meta data-install-shell name="apple-mobile-web-app-capable" content="yes">
+<meta data-install-shell name="mobile-web-app-capable" content="yes">
+<meta data-install-shell name="apple-mobile-web-app-title" content="Marcos">
+<meta data-install-shell name="apple-mobile-web-app-status-bar-style" content="default">
+<script data-install-shell>
+// Loaded in the published game's head so an early install prompt isn't missed.
+(()=>{
+ 'use strict';
+ if(location.protocol==='file:')return;
+ const sw=navigator.serviceWorker;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const standalone=matchMedia('(display-mode: standalone)');
+ let installed=standalone.matches||!!navigator.standalone,prompt,registration,requesting=false;
+ let status='busy',generation=0,slow,shortcut,help,opening=false;
+ const t=(pt,en,zh)=>document.documentElement.lang.startsWith('zh')?zh:document.documentElement.lang.startsWith('en')?en:pt;
+ const label=()=>t('Instalar','Install','安装游戏');
+ const ready=()=>status==='ready';
+ const statusLine=()=>({
+  busy:t('Preparando o jogo offline…','Preparing offline play…','正在准备离线游戏…'),
+  ready:t('Pronto para jogar offline','Ready to play offline','可离线游玩'),
+  error:t('Conecte-se e tente de novo','Connect and retry the download','离线包未就绪，请联网重试'),
+  unsupported:t('Use Safari ou Chrome para instalar','Open in Safari or Chrome to install','请用 Safari 或 Chrome 打开此链接')
+ })[status];
+ function instructions(){
+  if(ios)return t('No Safari, toque em Compartilhar → Adicionar à Tela de Início. Se disponível, ative Abrir como App da Web e toque em Adicionar.',
+   'In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if available, then tap Add.',
+   '在 Safari 中点「分享 → 添加到主屏幕」。如有「作为网页 App 打开」请开启，再点「添加」。');
+  if(/Android/i.test(navigator.userAgent))return t('No Chrome, abra o menu ⋮ e escolha Instalar app ou Adicionar à tela inicial. Confirme a instalação.',
+   'In Chrome, open ⋮ and choose Install app or Add to Home screen. Confirm installation.',
+   '在 Chrome 右上角点「⋮」，选「安装应用」或「添加到主屏幕」，再确认安装。');
+  return t('No Chrome ou Edge, use a opção de instalar este site como aplicativo no menu do navegador.',
+   'In Chrome or Edge, open the browser menu and choose to install this site as an app.',
+   '在 Chrome 或 Edge 浏览器菜单中选「安装应用」，也可以用手机浏览器打开此网址。')
+ }
+ function line(node,tag,value,cls){
+  const el=document.createElement(tag);if(cls)el.className=cls;
+  if(value)el.textContent=value;node.append(el);return el
+ }
+ function paint(){
+  if(shortcut?.isConnected){
+   shortcut.hidden=installed;shortcut.textContent=label();
+   shortcut.dataset.state=status;shortcut.title=statusLine()
+  }
+  const box=document.getElementById('appInstallBox');if(!box)return;
+  box.hidden=false;box.dataset.state=status;box.replaceChildren();
+  const row=line(box,'div','','offlineRow');
+  const icon=line(row,'img');icon.src='./icon-192.png';icon.alt='';icon.width=40;icon.height=40;
+  const words=line(row,'div');
+  line(words,'b',statusLine()).setAttribute('role','status');
+  line(words,'span','V20 · '+(installed?t('Na tela inicial','On your home screen','已添加到主屏幕'):'Marcos da Cidade'));
+  if(status==='error'){
+   const button=line(box,'button',t('Tentar novamente','Retry','重新下载'),'prefFull');
+   button.onclick=connect
+  }else if(status==='busy'){
+   line(box,'small',t('Aguarde a confirmação antes de sair.','Keep this page open until it’s ready.','请保持联网，等这里显示「可离线游玩」再离开。'))
+  }else if(ready()&&!installed){
+   if(prompt){
+    const button=line(box,'button',t('Instalar o jogo','Install game','安装到主屏幕'),'gold');
+    button.onclick=install
+   }else line(box,'small',instructions());
+   line(box,'small',t('Abra o jogo pelo novo ícone uma vez com internet antes de jogar offline.',
+    'Open the new home screen icon once while online before playing offline.',
+    '安装后请先联网从桌面图标打开一次，确认离线包已就绪。'))
+  }else if(ready()){
+   line(box,'small',t('Sem internet, os turnos ficam no aparelho. Ao reconectar, abra o jogo para sincronizar com sua conta.',
+    'Offline turns stay on this device. Reopen the game online to sync your account.',
+    '离线进度保存在本机。登录并开启自动同步后，联网回到游戏即可补传。'))
+  }
+ }
+ async function install(){
+  if(opening)return;
+  if(prompt&&ready()){
+   const event=prompt;prompt=null;opening=true;
+   try{
+    await event.prompt();
+    const result=await event.userChoice;
+    if(result.outcome==='accepted')installed=true
+   }catch{help?.()}
+   finally{opening=false;paint()}
+   return
+  }
+  help?.()
+ }
+ window.mountAppInstall=paint;
+ window.mountInstallShortcut=(title,show)=>{
+  shortcut=line(title,'button',label(),'installShortcut');shortcut.id='installShortcut';
+  help=()=>{
+   if(!document.getElementById('appInstallBox'))show();
+   document.getElementById('appInstallBox')?.scrollIntoView({block:'nearest'})
+  };
+  shortcut.onclick=install;paint()
+ };
+ addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();prompt=event;installed=false;paint()
+ });
+ addEventListener('appinstalled',()=>{installed=true;prompt=null;paint()});
+ function set(value){status=value;clearTimeout(slow);paint()}
+ function check(worker){
+  if(!worker)return;
+  const ticket=++generation,channel=new MessageChannel();
+  clearTimeout(slow);slow=setTimeout(()=>{if(ticket===generation)set('error')},45000);
+  channel.port1.onmessage=e=>{
+   channel.port1.close();if(ticket===generation)set(e.data?.ready?'ready':'error')
+  };
+  try{worker.postMessage('check-offline',[channel.port2])}catch{set('error')}
+ }
+ async function connect(){
+  if(!sw){set('unsupported');return}
+  if(requesting)return;
+  requesting=true;
+  if(!ready()){
+   set('busy');slow=setTimeout(()=>set('error'),50000)
+  }
+  try{
+   if(sw.controller&&sw.controller.scriptURL===new URL('./sw.js',location.href).href)check(sw.controller);
+   registration=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+   const active=registration.active;
+   if(active)check(active);
+   else{
+    const candidate=registration.installing||registration.waiting;
+    candidate?.addEventListener('statechange',()=>{
+     if(candidate.state==='redundant'&&!registration.active)set('error')
+    });
+    sw.ready.then(r=>{if(r.scope===registration.scope)check(r.active)})
+   }
+  }catch{if(!ready()&&!sw?.controller)set('error')}
+  finally{requesting=false}
+ }
+ sw?.addEventListener('controllerchange',()=>check(sw.controller));
+ addEventListener('online',()=>{if(!ready())connect();else registration?.update().catch(()=>{})});
+ addEventListener('pageshow',event=>{if(event.persisted)check(sw?.controller)});
+ connect()
+})();
+
+</script>
+<style data-install-shell>
+#gameStart #installShortcut{
+ position:absolute;z-index:6;right:max(3vw,env(safe-area-inset-right),12px);top:max(2.5dvh,env(safe-area-inset-top),12px);
+ display:flex;align-items:center;gap:8px;background:#fff9e9;color:#165d52;min-height:44px;
+ font-size:clamp(14px,1.15vw,19px);font-weight:950;border-radius:44px;border:3px solid #fffdf4;
+ padding:7px 17px;line-height:1.15;box-shadow:0 4px 0 #79553848,0 5px 10px #54380820
+}
+#gameStart #installShortcut:hover{background:#ffdb77;transform:translateY(-1px)}
+#gameStart #installShortcut:active{transform:translateY(2px)}
+#gameStart #installShortcut::before,#appInstallBox .offlineRow b::before{
+ content:"";display:inline-block;width:.58em;height:.58em;border-radius:50%;background:#e7aa39;flex:none
+}
+#gameStart #installShortcut[data-state=ready]::before,#appInstallBox[data-state=ready] .offlineRow b::before{background:#1dae85}
+#office #appInstallBox{border-top:1px solid #bed8c6;margin-top:9px;padding-top:12px;overflow-wrap:anywhere}
+#office #appInstallBox .offlineRow{display:flex;gap:11px;align-items:center}
+#appInstallBox .offlineRow img{display:block;border-radius:12px;flex:none;box-shadow:0 2px #71462435}
+#appInstallBox .offlineRow b{display:block;color:#116a59;font-size:15px;font-weight:950;line-height:1.3}
+#appInstallBox .offlineRow b::before{margin-right:6px;vertical-align:.055em}
+#appInstallBox .offlineRow span{color:#655643;font-size:13px;font-weight:750}
+#office #appInstallBox small{color:#475e50;line-height:1.45}
+@media(max-width:700px),(max-height:560px){
+ #gameStart #installShortcut{padding:5px 12px;gap:6px;border-width:2px;min-height:38px;font-size:13px}
+}
+@media(max-width:380px) and (orientation:portrait){
+ #gameStart #installShortcut{padding:5px 9px;right:9px}
+ #gameStart .langRow button{padding-inline:8px;font-size:12px}
+}
+@media(max-width:340px) and (orientation:portrait),(max-height:320px){
+ #gameStart #installShortcut{display:none}
+}
+@media(max-aspect-ratio:1/1){
+ #gameStart #installShortcut{top:max(15px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+}
+
+</style>
 <style>
 :root{--sea:#106a5c;--ink:#163d3c;--soft:#edf4ef;--line:#dae5de;--gold:#ffc866}
 *{box-sizing:border-box}body{margin:0;background:#edf4ef;color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
@@ -593,6 +767,26 @@ body.playing{--side:clamp(285px,min(30vw,46vh),540px);--card-top:calc(3.7% + cla
 #dayOptions button{font-size:14px}
 #dayOptions #unfollow,#trialDesk button:first-of-type{background:#08786e;color:white}
 #turnClock button:nth-child(2){display:grid;place-items:center}
+/* This badge belongs to the city HUD, so title screens and endings inherit
+   their normal visibility. Its transparent hit area leaves camera input free. */
+#frameMeter{
+ position:absolute;left:0;top:calc(100% + 12px);display:flex;align-items:center;gap:4px;
+ padding:6px 11px 6px 8px;border-radius:20px;pointer-events:none;user-select:none;
+ color:#c5f3df;background:#103f39ed;box-shadow:0 2px 0 #251e1540;
+ font-size:12px;font-weight:800;line-height:1;white-space:nowrap
+}
+#frameMeter b{font:900 14px/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right;color:#ffd462}
+#frameMeter span{color:#fffbea;margin-left:4px;padding-left:8px;border-left:1px solid #c5f3df77}
+@media(max-width:600px) and (orientation:portrait){
+ #playSurface:has(#foldPaper:not([hidden])) #frameMeter{top:calc(110px - max(10px,env(safe-area-inset-top)))}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #playSurface:has(#foldPaper:not([hidden])) #frameMeter{top:98px}
+}
+@media(max-width:600px),(max-height:600px){
+ #frameMeter{padding:5px 9px 5px 7px;font-size:11px}
+ #frameMeter b{font-size:13px}
+}
 #turnClock button:nth-child(3){width:auto;border-radius:23px;padding:6px 13px;white-space:nowrap}
 #playStats .badge .statIcon{width:33%;flex:none}
 #playStats .badge small{font-size:clamp(10px,.82vw,13px)}
@@ -38829,6 +39023,20 @@ function LivreQuality(win){
  }
  return {set,reset,frame,draw,mobile,current:()=>levels[index],info:()=>({mode,mobile,...levels[index]})}
 }
+// One completed city image counts as one frame, even with tilt-shift and
+// weather passes. Reuse the simulation tick solely as a clock. Idle browser
+// callbacks, hidden tabs and time in the settings sheet do not add frames.
+function LivreFrameMeter(report){
+ let start=null,frames=0;
+ function sample(now){
+  if(start===null){start=now;return}
+  const elapsed=now-start;
+  if(elapsed<1000)return;
+  report(Math.round(frames*1000/elapsed));
+  start=now;frames=0
+ }
+ return {sample,draw(){if(start!==null)frames++},reset(){start=null;frames=0}}
+}
 function LivreScene(canvas,hit,onCamera,onTravel,onRescue){
  const Styles=lib('livre-styles'),T=THREE,C=lib('encosta'),Graph=lib('livre-graph'),Ground=lib('relevo-terra'),Street=lib('livre-street'),Lots=lib('livre-lots'),Group=lib('core');
  const quality=LivreQuality(window);
@@ -38852,6 +39060,9 @@ function LivreScene(canvas,hit,onCamera,onTravel,onRescue){
   return {name,az,el,power,ambient,shadow,tint,lamps:name==='night'||name==='dusk',litPercent:name==='dusk'?28:46}
  }
  let light=lighting(),world,speed=1,paused=false,section,marker,lastShadow='',lodKey='',lastPose='';
+ let meter;
+ function watchFrames(report){meter=report?LivreFrameMeter(report):null}
+ document.addEventListener?.('visibilitychange',()=>meter?.reset());
  let pending=[];
  const glow={value:0},occupied={value:0};
  // Only vertices attached to an authored window receive a nonzero key.
@@ -39031,7 +39242,8 @@ function LivreScene(canvas,hit,onCamera,onTravel,onRescue){
   }
   camera.near=Math.max(.06,Math.min(d*.004,3));camera.far=18000;camera.updateProjectionMatrix();
   scene.fog.near=Math.max(d*1.23,d+72);scene.fog.far=scene.fog.near+Math.max(d*.9,174);
-  lod(t,d);lens.draw(world,world?.activities.draw);quality.draw(performance.now()-start);onTravel?.();
+  lod(t,d);lens.draw(world,world?.activities.draw);quality.draw(performance.now()-start);
+  meter?.draw();onTravel?.();
   const v=pose(),next=JSON.stringify(v);if(next!==lastPose){lastPose=next;onCamera(v)}
  };
  function mark(b){
@@ -39206,8 +39418,9 @@ function LivreScene(canvas,hit,onCamera,onTravel,onRescue){
  let last=0;
  function tick(now){
   requestAnimationFrame(tick);
-  if(!world||section||paused||document.hidden||canvas.hidden){last=now;quality.reset();return}
+  if(!world||section||paused||document.hidden||canvas.hidden){last=now;quality.reset();meter?.reset();return}
   if(quality.frame(now))applyQuality();
+  meter?.sample(now);
   const cap=camera.position.distanceTo(view.target)>260?view.quality.overview:Math.min(30,view.quality.frameCap);
   if(now-last<1000/cap-1.5)return;
   const dt=Math.min(.2,(now-last)/1000)*speed;last=now;
@@ -39218,7 +39431,7 @@ function LivreScene(canvas,hit,onCamera,onTravel,onRescue){
   world.riders?.update(dt);picking.update(dt);world.festival?.update(dt);world.activities.advance(dt);onRescue?.(world.rescue);view._queue()
  }
  requestAnimationFrame(tick);
- return {build,transit,civicChange,view,lighting,applyLight,presets,lens,setQuality,qualityInfo:quality.info,
+ return {build,transit,civicChange,view,lighting,applyLight,presets,lens,setQuality,qualityInfo:quality.info,watchFrames,
   interaction:picking.interaction,releaseFollow:picking.release,get tracking(){return picking.tracking},pose,setPose,home,cameraAt,mark,center,rebuild,restyle,cut,closeCut,output,
   rate:v=>speed=v,pause:on=>paused=on,get world(){return world},get light(){return light},get section(){return section}}
 }
@@ -42211,6 +42424,7 @@ function gameCamera(){
 function exportGame(){
  if(game||editing||dirty)return toast('请先生成 3D 城市');
  const clone=template.cloneNode(true);
+ clone.querySelectorAll('[data-install-shell]').forEach(el=>el.remove());
  const start=clone.querySelector('body');delete start.dataset.studio;delete start.dataset.balance;delete start.dataset.start;
  clone.querySelector('#branchDemo')?.remove();
  clone.querySelector('title').textContent=plan.cityName||'Marcos da Cidade · São Paulo';
@@ -42393,6 +42607,7 @@ function playSnapshot(){return {climate:atmosphere.save(),collection:album.save(
 function restoreGame(data){
  const v=data.play||{};atmosphere.reset(v.climate);album.resume(v);
  if(['zh','pt','en'].includes(v.lang))lang=v.lang;
+ document.documentElement.lang=lang==='pt'?'pt-BR':lang;
  gameTimer=v.timer!==false;reading=null;
  modeId=Legacy.modes().some(o=>o.id===data.plan?.mode)?data.plan.mode:'classic';
  if(Legacy.seconds(modeId,1)<30)gameTimer=true;
@@ -42415,7 +42630,8 @@ function openTitle(newSession=false){
   btn('game|load',tr('Carregar jogo','Load game','载入进度'))+mandateSaves.button()+
   btn('game|album',tr('Minha coleção','My collection','玩家收藏')+album.dot())+
   (backToWorkshop?btn('game|leave',tr('Editor','Builder','返回搭建器')):workshopButton()+introGuide.buttons())+'</div>'+languageButtons();
- document.documentElement.lang=lang==='pt'?'pt-BR':lang
+ document.documentElement.lang=lang==='pt'?'pt-BR':lang;
+ if(!backToWorkshop)window.mountInstallShortcut?.(title,()=>showMenu('settings'))
 }
 function resumeTitle(){
  $('gameStart').hidden=true;$('gameStart').replaceChildren();inTitle=false;hasPlayed=true;closeMenu();scene.pause(paused);gameRender()
@@ -43625,8 +43841,28 @@ const cityDial=(()=>{
  }
  return {html,paint,click}
 })();
+// Keep this strictly device-local. A phone and laptop sharing one cloud save
+// can monitor performance independently without changing the save format.
+const framePreference='sp.mayor.frameMeter.20';
+let showFrames=false,lastFps=null;
+function paintFrameMeter(fps=lastFps){
+ if(!showFrames)return;
+ lastFps=fps;
+ const {mode,level}=scene.qualityInfo(),meter=$('frameMeter');
+ const name=(mode==='auto'?tr('Auto · ','Auto · ','自动 · '):'')+qualityLabels()[level];
+ const value=fps===null?'–':String(fps);
+ if(meter.firstElementChild.textContent!==value)meter.firstElementChild.textContent=value;
+ if(meter.lastElementChild.textContent!==name)meter.lastElementChild.textContent=name
+}
+function setFrameMeter(enabled){
+ showFrames=enabled;
+ $('frameMeter').hidden=!enabled;
+ scene.watchFrames(enabled?paintFrameMeter:null);
+ paintFrameMeter(null)
+}
 function initPlayControls(){
  bindCameraCursor();
+ $('playDesk').insertAdjacentHTML('beforeend','<div id="frameMeter" aria-live="off" hidden><b></b> FPS <span></span></div>');
  if(window.ResizeObserver)new ResizeObserver(()=>{
   if(game&&mobileOverview&&!loading)frameMobileOverview(gameCompact)
  }).observe(canvas);
@@ -43670,6 +43906,7 @@ function paintChoiceClock(el,seconds){
  el.classList.toggle('urgent',left<=5)
 }
 function playHud(s,q,m,num,vote){
+ paintFrameMeter();
  const now=(s.term-1)*20+num;
  const title=tr('Turno ','Turn ','回合 ')+now+(m.limit?' / '+m.limit:'');
  $('turnClock').innerHTML=btn('game|menu','<span class="hamb" aria-hidden="true">☰</span>'+title,'','title="'+encode(m.title+' · '+m.desc)+'"')+
@@ -43952,12 +44189,21 @@ const mandateSaves=(()=>{
  const title=()=>tr('Nuvem','Cloud saves','云存档');
  const button=()=>backToWorkshop?'':btn('game|cloud',title());
  const snapshot=()=>{const f=pack(false);delete f.derived;if(scene.world.riders?.below)delete f.camera;return f};
- const serialize=()=>{const text=JSON.stringify(snapshot());if(new Blob([text]).size>max)throw Error('large');return text};
+ function serialize(rebuilding=false){
+  const f=snapshot();
+  if(rebuilding){
+   // The vote and plan are already committed. The timer still belongs to the
+   // old card until the city is redrawn, so let the next card start afresh.
+   if(f.play)delete f.play.seconds;
+   if(typeof restoreClock!=='undefined'&&restoreClock)f.clock=restoreClock
+  }
+  const text=JSON.stringify(f);if(new Blob([text]).size>max)throw Error('large');return text
+ }
  const date=n=>new Date(n).toLocaleString(lang==='zh'?'zh-CN':lang==='pt'?'pt-BR':'en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
  const name=r=>date(r.time)+' · '+(Legacy.modes(lang).find(o=>o.id===r.mode)?.title||'SP')+' · '+tr('Turno ','Turn ','回合 ')+r.turn;
  const cmd=(k,t,cls='')=>btn('game|sync-'+k,t,cls,busy?'disabled':'');
  function device(){try{const r=JSON.parse(localStorage.getItem(localKey));return r?.text&&(!r.owner||r.owner===owner)?r:null}catch{return null}}
- const allowed=()=>hasPlayed&&!storyTrial&&!loading&&!backToWorkshop;
+ const allowed=(rebuilding=false)=>hasPlayed&&!storyTrial&&(!loading||rebuilding)&&!backToWorkshop;
  // Personal autosaves are separate from the player's pinned, manual V18 files.
  // A stable per-browser slot prevents the phone from replacing the PC checkpoint.
  // Its compressed contents and header are published in ONE atomic KV write.
@@ -43967,7 +44213,16 @@ const mandateSaves=(()=>{
  const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('');
  let pref=read(settingsKey)||{},owner=secure&&typeof pref.name==='string'?pref.name:'',enabled=!!owner&&pref.enabled!==false;
  let deviceId='',flushing=false,queue=[],timer,transient=null,deferred=false,resuming=false,lastTime=0,version=0;
- let previous='',run='',line=[],alternate=[],trouble=false,flashId;
+ let previous='',run='',line=[],alternate=[],trouble=false,flashId,started=false,backup=false;
+ const offline=()=>typeof navigator!=='undefined'&&navigator.onLine===false;
+ // navigator.onLine may remain true on a captive portal. Never block the
+ // local save or the next retry on a stalled script, account or KV request.
+ function bounded(task,ms=8000){
+  if(typeof setTimeout!=='function')return task;
+  let deadline;
+  const timeout=new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('timeout')),ms)});
+  return Promise.race([task,timeout]).finally(()=>clearTimeout(deadline))
+ }
  const sources=r=>Array.isArray(r?.line)?r.line.filter(id=>idOK(id)).slice(-180):[];
  const descends=(child,parent)=>!!parent?.id&&(child?.parent===parent.id||sources(child).includes(parent.id));
  function forks(a,b){
@@ -43998,18 +44253,21 @@ const mandateSaves=(()=>{
  const localOK=()=>tr('Salvo neste aparelho','Saved on this device','已存本机');
  const synced=()=>tr('Sincronizado','Cloud synced','已同步云端');
  const waiting=()=>tr('Salvo aqui · sincronização pendente','Saved here · sync pending','本机已存 · 等待同步');
+ const reconnect=()=>tr('Salvo aqui · entre novamente no Puter','Saved here · sign in to Puter again','本机已存 · 请重新登录原 Puter 账号');
+ const localOnly=()=>tr('Sem conexão. Continue neste aparelho.','Offline. Continue on this device.','当前离线，可继续本机进度。');
  const noSpace=()=>tr('Sem espaço local · exporte o jogo','Local storage full · export your save','本机存储不足，请导出进度');
  function adopt(r){
   previous=r?.id||'';run=r?.run||'';line=sources(r);alternate=[];lastTime=Math.max(lastTime,r?.time||0);deferred=false
  }
- function capture(){
-  if(!allowed()||inTitle)return;
+ function capture(rebuilding=false){
+  if(!allowed(rebuilding)||inTitle)return;
   try{
    const r=stamp();r.time=lastTime=Math.max(lastTime+1,r.time);r.id=r.time+'-'+random();
-   r.text=serialize();r.parent=previous;r.run=run||(run=random());r.owner=owner;r.dirty=enabled;r.auto=true;
+   r.text=serialize(rebuilding);r.parent=previous;r.run=run||(run=random());r.owner=owner;r.dirty=enabled;r.auto=true;
    r.mobile=!!window.matchMedia?.('(pointer: coarse)').matches;
    line=r.line=[...new Set([...line,...alternate,previous].filter(Boolean))].slice(-180);
    alternate=[];previous=r.id;const ok=putLocal(r);
+   if(rebuilding){backup=ok;return}
    mark(!ok?noSpace():enabled?tr('Sincronizando…','Syncing…','同步中…'):localOK(),!ok);
    if(enabled)enqueue(r)
   }catch{mark(noSpace(),true)}
@@ -44017,7 +44275,7 @@ const mandateSaves=(()=>{
  function settled(){
   // render() updates the next clock and awards end-of-term stickers. A park
   // or road rebuild also has to finish replacing its simulation before saving.
-  deferred=true;Promise.resolve().then(()=>{if(!loading)afterBuild()})
+  backup=false;deferred=true;Promise.resolve().then(()=>{if(!loading)afterBuild()})
  }
  function afterBuild(){if(deferred){deferred=false;Promise.resolve().then(capture)}}
  function enqueue(r){
@@ -44028,7 +44286,7 @@ const mandateSaves=(()=>{
  async function beforeAuto(){
   if(!api)api=await init();
   if(!api.auth.isSignedIn())throw Error('account');
-  const u=await api.auth.getUser();if(!u?.username||u.is_temp||u.username!==owner)throw Error('account');
+  const u=await bounded(api.auth.getUser());if(!u?.username||u.is_temp||u.username!==owner)throw Error('account');
  }
  async function flush(){
   if(flushing||!queue.length||!enabled||busy)return;
@@ -44037,7 +44295,7 @@ const mandateSaves=(()=>{
    clearTimeout(timer);
    while(queue.length&&enabled&&version===ticket){
     const r=queue[0];
-    if(navigator.onLine===false)throw Error('offline');
+    if(offline())throw Error('offline');
     await beforeAuto();
     if(ticket!==version)break;
     if(!deviceId){deviceId=read('sp.mayor.browser19');if(!/^[0-9a-f]{16}$/.test(deviceId)){deviceId=random();write('sp.mayor.browser19',deviceId)}}
@@ -44051,7 +44309,13 @@ const mandateSaves=(()=>{
     else await sendChunks(meta,raw,()=>ticket===version&&enabled);
     await beforeAuto();
     if(ticket!==version)break;
-    check(await api.kv.set(autoPrefix+deviceId,meta,{disableSharing:true}));
+    try{check(await bounded(api.kv.set(autoPrefix+deviceId,meta,{disableSharing:true}),18000))}
+    catch(e){
+     // A timed-out request might still arrive after the next stamp. Use a
+     // fresh slot on retry so a late write can never replace the new one.
+     if(e?.message==='timeout'){deviceId=random();write('sp.mayor.browser19',deviceId)}
+     throw e
+    }
     if(ticket!==version)break;
     queue.shift();trouble=false;
     if(cached()?.id===r.id)putLocal({...r,dirty:false});
@@ -44059,22 +44323,33 @@ const mandateSaves=(()=>{
    }
   }catch(e){
    if(ticket===version){
-    trouble=true;queue=queue.slice(-1);mark(transient?noSpace():waiting(),true);
-    if(e.message!=='account'&&navigator.onLine!==false)timer=setTimeout(retry,30000)
+    trouble=true;queue=queue.slice(-1);mark(transient?noSpace():e?.message==='account'?reconnect():waiting(),true);
+    if(e?.message!=='account'&&!offline())timer=setTimeout(retry,30000)
    }
   }finally{
    flushing=false;if(ticket!==version&&queue.length)flush()
   }
  }
  function boot(){
+  if(started)return;started=true;
+  // Mobile browsers can freeze animation frames immediately on app switch.
+  // Only checkpoint an already stamped decision waiting for a rebuild.
+  const suspend=()=>{if(deferred&&!backup)capture(true)};
+  const wake=()=>{
+   if(enabled&&!offline()&&!flushing&&(trouble||queue.length||cached()?.dirty))retry()
+  };
+  window.addEventListener('pagehide',suspend);
+  document.addEventListener('visibilitychange',()=>document.hidden?suspend():wake());
   if(!secure)return;
-  window.addEventListener('online',retry);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&trouble)retry()});
-  if(enabled&&cached()?.dirty)retry()
+  window.addEventListener('pageshow',wake);
+  window.addEventListener('focus',wake);
+  window.addEventListener('online',()=>{wake();present()});
+  window.addEventListener('offline',present);
+  wake()
  }
- function restore(r,text){
+ function restore(r,text,chosen=false){
   const data=JSON.parse(text);check(data?.format==='sp-livre-1'&&data.play&&data.plan?.roads);
-  const others=[cached(),...list].filter(x=>forks(x,r)).map(x=>x.id);
+  const others=chosen?[cached(),...list].filter(x=>forks(x,r)).flatMap(x=>[...sources(x),x.id]):[];
   importCityFile(data);adopt(r);alternate=others;
   if(r&&!r.text&&!cached()?.dirty)putLocal({...r,payload:undefined,text,owner,dirty:false})
  }
@@ -44096,12 +44371,12 @@ const mandateSaves=(()=>{
  }
  function resume(){
   const here=newest();
-  if(hasPlayed&&(!enabled||!previous||!secure||navigator.onLine===false))return resumeTitle();
-  if(here&&(!enabled||!secure||navigator.onLine===false)){
+  if(hasPlayed&&(!enabled||!previous||!secure||offline()))return resumeTitle();
+  if(here&&(!enabled||!secure||offline())){
    try{restore(here,here.text);if(here.dirty)mark(waiting(),true);return}catch{}
   }
   serial++;pending='';resuming=true;error=false;info='';showMenu('cloud');
-  if(secure)execute('start');else{resuming=false;info=tr('Ainda não há uma partida.','No saved game yet.','还没有存档，可以先开始新游戏。');present()}
+  if(secure&&!offline())execute('start');else{resuming=false;info=tr('Ainda não há uma partida neste aparelho.','No save on this device yet.','此设备还没有存档，可以先开始新游戏。');present()}
  }
 
  function content(back){
@@ -44117,6 +44392,7 @@ const mandateSaves=(()=>{
   const pick=(id,r)=>'<div class="sRow"><span>'+(r.auto?autoTag(r):'')+encode(name(r))+'</span>'+cmd('get-'+id,load)+'</div>';
   let rows='';
   if(!secure)rows='<p>'+tr('A nuvem requer HTTPS. Neste link, use o arquivo de progresso.','Cloud saves require HTTPS. Use a save file on this link.','云端登录需要 HTTPS。当前页面可以用本机存档或进度文件接力。')+'</p>';
+  else if(offline())rows='<p>'+localOnly()+'</p>';
   else if(!api)rows=cmd('start',tr('Conectar ao Puter','Connect to Puter','连接 Puter'),'gold');
   else if(!login)rows=connected?'<div class="sRow">'+cmd('refresh',tr('Tentar de novo','Retry','重试'))+cmd('out',tr('Sair','Sign out','退出账号'))+'</div>':cmd('login',tr('Entrar no Puter','Sign in with Puter','登录 Puter'),'gold');
   else rows='<div class="sRow"><b>'+encode(account)+'</b>'+cmd('refresh',tr('Atualizar','Refresh','刷新'))+cmd('out',tr('Sair','Sign out','退出账号'))+'</div>'+
@@ -44124,19 +44400,21 @@ const mandateSaves=(()=>{
     (ok?cmd('push',tr('Salvar na nuvem','Save to cloud','保存到云端'),'gold'):'')+
     list.map((r,i)=>pick(i,r)).join('')+
     (total>6?'<div class="sRow">'+(offset>0?cmd('newer',tr('Recentes','Newer','较新')):'')+'<span>'+(offset+1)+'–'+Math.min(total,offset+6)+' / '+total+'</span>'+(offset+6<total?cmd('older',tr('Anteriores','Older','较早')):'')+'</div>':'')+(!list.length&&!busy&&!error?'<small>'+tr('Nenhum jogo salvo.','No cloud saves yet.','还没有云端进度。')+'</small>':'');
-  const notice=busy?tr('Aguarde…','Working…','正在处理…'):info==='saved'?stamp:info;
+  const notice=busy?tr('Aguarde…','Working…','正在处理…'):info==='saved'?stamp:info||(enabled&&cached()?.dirty?(api&&!connected?reconnect():waiting()):'');
   return '<h2>'+title()+'</h2><section class="syncBox"><p>'+desc+' '+note+'</p>'+
    (notice?'<strong role="status" class="'+(error?'debit':'credit')+'">'+encode(notice)+'</strong>':'')+
    (pending?'<b>'+ask+'</b><div class="sRow">'+cmd('confirm',tr('Substituir','Replace','确认替换'),'gold')+cmd('cancel',tr('Cancelar','Cancel','取消'))+'</div>':rows+
    '<h3>'+local+'</h3>'+(cached()?pick('auto',cached()):'')+(last?pick('local',last):'')+'<div class="sRow">'+(ok?cmd('device',save)+btn('game|save',tr('Exportar','Export','导出进度')):'')+btn('game|load',tr('Importar arquivo','Import file','导入进度文件'))+'</div>')+'</section>'+back
  }
  function init(){
-  if(!sdk)sdk=new Promise((resolve,reject)=>{
+  if(!sdk){
    const tag=document.createElement('script');tag.src='https://js.puter.com/v2/';tag.referrerPolicy='origin';
-   tag.onload=()=>window.puter?.kv?resolve(window.puter):reject(Error('sdk'));
-   tag.onerror=()=>{tag.remove();reject(Error('network'))};
-   document.head.appendChild(tag)
-  }).catch(e=>{sdk=null;throw e});
+   sdk=bounded(new Promise((resolve,reject)=>{
+    tag.onload=()=>window.puter?.kv?resolve(window.puter):reject(Error('sdk'));
+    tag.onerror=()=>reject(Error('network'));
+    document.head.appendChild(tag)
+   }),5000).catch(e=>{tag.onload=tag.onerror=null;tag.remove?.();sdk=null;throw e})
+  }
   return sdk
  }
  const check=(v)=>{if(!v)throw Error('invalid')};
@@ -44144,14 +44422,14 @@ const mandateSaves=(()=>{
  const present=()=>{if(menuPage==='cloud')showMenu('cloud',true)};
  async function refresh(page=0){
   account='';list=[];total=offset=0;
-  const user=await api.auth.getUser();check(user?.username);if(user.is_temp){rememberOwner('',false);throw Error('guest')}
+  const user=await bounded(api.auth.getUser());check(user?.username);if(user.is_temp){rememberOwner('',false);throw Error('guest')}
   // Isolate the new account before even attempting to list its saves.
   if(user.username!==owner)rememberOwner(user.username,!(hasPlayed&&owner));
-  const [pinned,auto]=await Promise.all([api.kv.list(prefix+'*'),api.kv.list(autoPrefix+'*')]);
+  const [pinned,auto]=await bounded(Promise.all([api.kv.list(prefix+'*'),api.kv.list(autoPrefix+'*')]));
   const keys=pinned.filter(k=>k.startsWith(prefix)&&idOK(k.slice(prefix.length))).sort().reverse();
   const slots=auto.filter(k=>k.startsWith(autoPrefix)&&/^[a-f0-9]{16}$/.test(k.slice(autoPrefix.length)));
   const start=page>=keys.length+slots.length?0:Math.max(page,0);
-  const batch=[...slots,...keys.slice(0,start+6)],rows=await Promise.all(batch.map(k=>api.kv.get(k)));
+  const batch=[...slots,...keys.slice(0,start+6)],rows=await bounded(Promise.all(batch.map(k=>api.kv.get(k))));
   await verifyUser(user.username);
   account=user.username;total=keys.length+slots.length;offset=start;
   list=rows.filter((v,i)=>v&&idOK(v.id)&&(i<slots.length?v.auto===true:prefix+v.id===batch[i])&&Number.isSafeInteger(v.time)&&Number.isSafeInteger(v.turn)&&Number.isInteger(v.parts)&&v.parts>=1&&v.parts<=cap)
@@ -44166,7 +44444,7 @@ const mandateSaves=(()=>{
  const stamp=()=>{const s=currentTerm();return {time:Date.now(),turn:Math.max(1,(s.term-1)*20+s.history.length+Number(!!Mayor.next(s))),mode:modeId}};
  const sameAccount=()=>verifyUser(account);
  async function verifyUser(expected){
-  const user=await api.auth.getUser();
+  const user=await bounded(api.auth.getUser());
   if(!expected||!user?.username||user.is_temp||user.username!==expected){account='';list=[];throw Error('account')}
  }
  async function encodeBody(r,text){
@@ -44183,21 +44461,21 @@ const mandateSaves=(()=>{
   const opts=valid?{disableSharing:true}:{disableSharing:true,onlyIfAbsent:true};
   for(let i=0;i<r.parts;i++){
    if(valid){await beforeAuto();check(valid())}else await sameAccount();
-   check(await api.kv.set(chunks+r.id+'.'+i,raw.slice(i*partSize,(i+1)*partSize),opts))
+   check(await bounded(api.kv.set(chunks+r.id+'.'+i,raw.slice(i*partSize,(i+1)*partSize),opts),18000))
   }
  }
  async function push(){
   check(allowed());const text=serialize(),r=stamp();await sameAccount();
   r.id=r.time+'-'+random();
   const raw=await encodeBody(r,text);await sendChunks(r,raw);
-  await sameAccount();check(await api.kv.set(prefix+r.id,r,{disableSharing:true,onlyIfAbsent:true}));
+  await sameAccount();check(await bounded(api.kv.set(prefix+r.id,r,{disableSharing:true,onlyIfAbsent:true}),18000));
   await refresh();info='saved'
  }
  async function pull(r){
   check(r&&idOK(r.id));await sameAccount();if(r.zip&&!window.DecompressionStream)throw Error('zip');
   let raw=typeof r.payload==='string'&&r.payload.length<=partSize?r.payload:'';
   if(!raw)for(let i=0;i<r.parts;i++){
-   const chunk=await api.kv.get(chunks+r.id+'.'+i);check(typeof chunk==='string'&&chunk.length<=partSize);raw+=chunk
+   const chunk=await bounded(api.kv.get(chunks+r.id+'.'+i));check(typeof chunk==='string'&&chunk.length<=partSize);raw+=chunk
   }
   const bin=atob(raw);check(bin.length<=max);
   const data=Uint8Array.from(bin,c=>c.charCodeAt(0));check(await digest(data)===r.hash);
@@ -44227,7 +44505,7 @@ const mandateSaves=(()=>{
      pending='';
      const r=id==='local'?device():id==='auto'?cached():list[Number(id)];
      const text=r.text||await pull(r);
-     if(ticket===serial&&menuPage==='cloud')restore(r,text)
+     if(ticket===serial&&menuPage==='cloud')restore(r,text,true)
     }
    }
    if(resuming&&['login','start','refresh'].includes(k)&&account&&api.auth.isSignedIn())await continueLatest(ticket);
@@ -44244,7 +44522,7 @@ const mandateSaves=(()=>{
  }
  function action(k){
   if(storyTrial||backToWorkshop)return false;
-  if(k==='cloud'){serial++;resuming=false;pending='';info='';error=false;showMenu('cloud');if((api?.auth.isSignedIn()||owner)&&!busy)execute(api?.auth.isSignedIn()?'refresh':'start');return true}
+  if(k==='cloud'){serial++;resuming=false;pending='';info='';error=false;showMenu('cloud');if(!offline()&&(api?.auth.isSignedIn()||owner)&&!busy)execute(api?.auth.isSignedIn()?'refresh':'start');return true}
   if(menuPage!=='cloud'||!k.startsWith('sync-'))return false;
   execute(k.slice(5));return true
  }
@@ -44324,9 +44602,10 @@ function titleArtwork(){
 // A phone and a desktop can share one city without sharing a rendering budget.
 const qualityStorageKey='sp.mayor.quality.19';
 function initGameQuality(){
- let saved;
- try{saved=localStorage.getItem(qualityStorageKey)}catch{}
- scene.setQuality(['eco','balanced','high'].includes(saved)?saved:'auto')
+ let saved,monitor=false;
+ try{saved=localStorage.getItem(qualityStorageKey);monitor=localStorage.getItem(framePreference)==='1'}catch{}
+ scene.setQuality(['eco','balanced','high'].includes(saved)?saved:'auto');
+ setFrameMeter(monitor)
 }
 function qualityLabels(){
  return {auto:tr('Automática','Auto','自动'),eco:tr('Econômica','Battery saver','省电'),
@@ -44364,7 +44643,10 @@ function settingsSheet(title,back){
   (inTitle&&!backToWorkshop?btn('game|comic',tr('Rever abertura','Replay intro','重播开场漫画'),'prefFull'):''),'gamePrefs');
  const quality=group(tr('Desempenho','Performance','性能'),
   '<div class="looks"><label>'+tr('Qualidade','Quality','画质')+sel('displayQuality',scene.qualityInfo().mode,qualityLabels())+'</label>'+
-  '<small id="qualitySummary" aria-live="polite">'+qualitySummary()+'</small></div>','qualityPrefs');
+  '<small id="qualitySummary" aria-live="polite">'+qualitySummary()+'</small></div>'+
+  '<div class="autoSun"><label><input type="checkbox" id="showFrames" '+(showFrames?'checked':'')+'>'+
+  tr('Mostrar FPS e qualidade atual','Show FPS and current quality','显示帧率和当前画质')+'</label></div>'+
+  '<div id="appInstallBox" hidden></div>','qualityPrefs');
  const sound=group(tr('Áudio','Sound','声音'),'<div class="looks">'+
   range('musicVolume',tr('Música','Music','背景音乐'),citySound.volume('music'),0,100,1,'%')+
   range('fxVolume',tr('Efeitos sonoros','Sound effects','音效'),citySound.volume('fx'),0,100,1,'%')+'</div>','soundPrefs');
@@ -44381,7 +44663,12 @@ function mountSettings(){
   const level=e.target.value;
   scene.setQuality(level);
   try{localStorage.setItem(qualityStorageKey,level)}catch{}
-  $('qualitySummary').innerHTML=qualitySummary()
+  $('qualitySummary').innerHTML=qualitySummary();
+  paintFrameMeter(null)
+ });
+ $('showFrames').addEventListener('change',e=>{
+  setFrameMeter(e.target.checked);
+  try{localStorage.setItem(framePreference,showFrames?'1':'0')}catch{}
  });
  for(const channel of ['music','fx']){
   const control=$(channel+'Volume');
@@ -44402,7 +44689,8 @@ function mountSettings(){
  const sliders=office.querySelectorAll('.looks input[type=range]');
  function paint(){for(const slider of sliders)slider.style.setProperty('--level',slider.value+'%')}
  for(const el of office.querySelectorAll('.looks input,.looks select'))el.oninput=()=>queueMicrotask(paint);
- paint()
+ paint();
+ window.mountAppInstall?.($('appInstallBox'))
 }
 
 // Keep the select as the source of truth and reuse its lens input handler.
