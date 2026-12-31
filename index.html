@@ -53,7 +53,7 @@
   const icon=line(row,'img');icon.src='./icon-192.png';icon.alt='';icon.width=40;icon.height=40;
   const words=line(row,'div');
   line(words,'b',statusLine()).setAttribute('role','status');
-  line(words,'span','V25 · '+(installed?t('Na tela inicial','On your home screen','已添加到主屏幕'):'Marcos da Cidade'));
+  line(words,'span','V26 · '+(installed?t('Na tela inicial','On your home screen','已添加到主屏幕'):'Marcos da Cidade'));
   if(status==='error'){
    const button=line(box,'button',t('Tentar novamente','Retry','重新下载'),'prefFull');
    button.onclick=connect
@@ -2363,7 +2363,132 @@ body.playing #saveHint.isWarning{background:#aa3820;color:#fffbed}
  #playCard button.voiceCue{width:32px;height:32px;left:4px;bottom:4px}
 }
 
-</style></head><body class="playing" data-edition="25">
+/* Wardrobe. Keep the live portrait and the actions in view while the
+   choices scroll on short phones. All widths exclude display cutouts. */
+body.playing #cityMenu[open][data-page=hero]{
+ width:min(864px,var(--span));max-height:var(--room);border:5px solid #fffef5;
+ margin:auto;padding:0;overflow:hidden;background:#fff9e7;
+ --pad:clamp(14px,2.4vw,26px);--mint:#12816e;--soft:#f4e8c8
+}
+#cityMenu[data-page=hero] #office{display:block;padding:0;color:#634932;line-height:1.2}
+.heroEditor{max-height:calc(var(--room) - 11px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;padding:20px var(--pad) 23px;font-family:NunitoSP,"Microsoft YaHei",sans-serif}
+#office .heroEditor button{display:flex;align-items:center;justify-content:center;gap:7px;padding:5px;min-width:0;min-height:0;border:0;border-radius:18px;box-shadow:none;font-weight:900;font-size:16px;line-height:1.15;background:transparent;color:inherit;touch-action:manipulation}
+#office .heroEditor button:focus-visible{outline:3px solid #1697ac;outline-offset:1px}
+.heroTitleRow,.heroEditor footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#office #heroTitle{padding:0;border:0;font-size:clamp(23px,3vw,32px);letter-spacing:-.03em;color:#12695e}
+#office .heroEditor .heroDice{color:#116c60;background:#e0f3df;padding:9px 16px;border-radius:30px;min-height:40px}
+#office .heroDice svg{width:21px;height:21px;transition:transform .3s}
+.heroCenter{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);min-height:0;gap:var(--pad)}
+.heroID{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:24px;overflow:hidden;box-shadow:0 3px #d7c496;background:#faedcd}
+.heroScene{isolation:isolate;position:relative;overflow:hidden;display:grid;place-items:center;flex:1;min-height:0;background:radial-gradient(circle,#fff7ce77 1px,transparent 1.6px) 0 0/9px 9px,linear-gradient(#55c6cb,#aee6cd 72%,#fce99c)}
+.heroScene:before,.heroScene:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-size:cover;background-position:center}
+.heroScene:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 280'%3E%3Cpath fill='%23fffcdb' d='M-20 53h91q0-16-19-14-13-31-35-5Q1 28-4 43M208 85h107V45q-21-5-29 10-23-17-40 8-29-6-38 22'/%3E%3Cpath fill='%23fff9ba' d='M55 77l4 10 11 4-11 4-4 11-4-11-10-4 10-4zm185 73 4 14 14 5-14 5-4 14-5-14-14-5 14-5zM206 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3C/svg%3E")}
+.heroScene:after{top:auto;height:36%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 94' preserveAspectRatio='none'%3E%3Cpath d='M0 0h25v48h20V25h28v32h22v-9h110v13h20V26h15V0h13v25h21v28h26v41H0Z' fill='%2342ad99'/%3E%3Cpath d='M3 14h18m20 33h34m145-5h36m-29 8h38M4 25h19' stroke='%23a8dfb9' stroke-width='4' stroke-dasharray='5 4'/%3E%3Cpath fill='%23258574' d='M0 81q22-56 48-10 18-29 43 0h120q25-50 48 0 22-55 41-24v47H0Z'/%3E%3Cpath d='M0 92q90-12 300-7v9H0Z' fill='%23f9cf63'/%3E%3C/svg%3E") center bottom/100% 100%}
+#heroFace{position:absolute;inset:7%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 0 #18555242)}
+#heroFace svg{display:block;width:100%;height:100%;max-width:245px;max-height:245px;overflow:visible}
+.heroInfo{padding:15px;display:grid;gap:8px}
+.heroInfo label,.heroLabel{font-size:16px;font-weight:900;text-align:left}
+.heroField{position:relative;display:flex;align-items:center}
+#office #heroName{border-radius:18px;padding:9px 38px 9px 14px;color:#12695e;border:2px solid #e1cfab;font:900 18px/1.2 NunitoSP,"Microsoft YaHei",sans-serif;min-width:0;height:46px;width:100%;background:#fffef7;user-select:text}
+.heroField svg{position:absolute;right:13px;width:18px;height:18px;color:#98714e;pointer-events:none}
+.heroOptions{display:flex;flex-direction:column;min-height:0;gap:10px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#caba95 transparent;padding:3px 5px 5px}
+.heroRow{min-width:0}
+.heroOptions .heroLabel{margin:0 0 6px}
+.heroChoices{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(5px,1vw,10px);align-items:center}
+#office .heroChoices button{position:relative;background:#f6edcf;box-shadow:0 2px 0 #e6d6aa;height:clamp(44px,7dvh,60px);border-radius:16px;padding:4px}
+#office .heroChoices svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+#office .heroChoices button[aria-pressed=true]{background:#d7f3df;box-shadow:inset 0 0 0 3px var(--mint),0 2px 0 #15746238}
+#office .presetRow button{height:auto;border-radius:50%;aspect-ratio:1;width:100%;max-width:68px;padding:3px}
+#office .heroChoices button[aria-pressed=true]:not([data-gender]):after{content:"";position:absolute;right:-2px;bottom:-2px;border-radius:50%;width:17px;height:17px;background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3 3 7-7' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") center/100%;box-shadow:0 0 0 2px #fff9e7}
+#office .heroChoices :is(button[data-skin],button[data-shirt]){border-radius:30px;padding:4px;background:none;box-shadow:none;height:clamp(39px,5.5dvh,49px)}
+#office .heroChoices :is([data-skin],[data-shirt]) i{display:block;border-radius:30px;width:100%;height:100%;box-shadow:inset 0 -3px 0 #422c3821,inset 0 0 0 1px #8b534126}
+#office .heroChoices :is(button[data-skin],button[data-shirt])[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--mint)}
+.genderRow .heroLabel{display:none}
+.genderRow .heroChoices{gap:4px;background:#e8dcb6;border-radius:30px;padding:4px}
+#office .genderRow button{border-radius:30px;height:38px;box-shadow:none;background:transparent}
+#office .genderRow button[aria-pressed=true]{color:white;background:var(--mint);box-shadow:0 2px #0c665a}
+#office .heroEditor footer{padding-top:15px;border-top:2px dashed #e6d4aa}
+#office .heroEditor footer button{min-height:48px;border-radius:30px;padding:8px 17px;flex:1;background:#fffdf2;box-shadow:0 4px 0 #dac59a;font-size:18px}
+#office .heroEditor footer button.gold{background:#ffcf56;color:#653d19;box-shadow:0 4px #df9c3c;flex:1.7}
+#office .heroEditor footer [data-reuse]{background:#d9f3dd;color:#12695e;box-shadow:0 4px #94cdbb}
+@media(hover:hover){
+ #office .heroEditor button:hover{filter:brightness(1.035);transform:translateY(-2px)}
+ #office .heroDice:hover svg{transform:rotate(40deg)}
+}
+@media(max-width:660px) and (orientation:portrait),(max-width:510px){
+ .heroEditor{gap:12px;padding:13px 11px 17px}
+ .heroCenter{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px}
+ .heroID{display:grid;grid-template-columns:40% minmax(0,60%);border-radius:18px}
+ .heroInfo{gap:5px;padding:10px}
+ .heroOptions{gap:9px}
+ .heroInfo label,.heroLabel{font-size:14px}
+ #office #heroName{height:40px;font-size:16px}
+ #office .heroEditor button{font-size:14px}
+ #office .heroEditor #heroTitle{font-size:20px}
+ #office .heroEditor .heroDice{padding:6px 10px;min-height:35px;font-size:13px}
+ #office .heroChoices button{border-radius:12px;height:42px}
+ #office .presetRow button{border-radius:50%;height:auto}
+ #office .genderRow button{height:33px;border-radius:24px;padding:2px;font-size:13px}
+ #office .heroChoices :is(button[data-skin],button[data-shirt]){height:40px;padding:3px}
+ #office .heroEditor footer{padding-top:10px;gap:6px}
+ #office .heroEditor footer button{font-size:14px;padding:5px;min-height:43px;white-space:normal}
+ .heroOptions .heroLabel{margin-bottom:4px}
+ .heroChoices{gap:5px}
+}
+@media(max-height:560px) and (min-width:511px){
+ .heroEditor{padding:6px 13px 12px;gap:7px}
+ .heroCenter{gap:11px;grid-template-columns:minmax(175px,34fr) minmax(0,66fr)}
+ #office .heroEditor #heroTitle{font-size:19px}
+ #office .heroEditor .heroDice{padding:5px 12px;min-height:32px;font-size:14px}
+ .heroInfo{gap:5px;padding:7px}
+ .heroInfo label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #office #heroName{font-size:16px;height:36px}
+ #office .heroEditor footer{padding-top:5px;border:0}
+ #office .heroEditor footer button{min-height:39px;font-size:15px}
+ #office .genderRow button{font-size:14px;height:32px}
+ .heroOptions{gap:7px;padding:4px 6px}
+ .heroOptions .heroLabel{font-size:13px;margin-bottom:4px}
+ .heroOptions .heroRow{display:grid;align-items:center;grid-template-columns:max(65px,16%) minmax(0,1fr);gap:5px}
+ #office .heroOptions button{height:40px;border-radius:13px}
+ #office .heroOptions .presetRow button{border-radius:50%;height:auto;max-width:47px}
+ #office .heroOptions :is(.skinRow,.shirtRow) button{height:36px;border-radius:26px}
+}
+@media(max-width:510px) and (max-height:540px){
+ .heroEditor{gap:6px;padding-block:6px 12px}
+ .heroCenter{overflow-y:auto;display:block}
+ .heroID{margin-bottom:10px}
+ .heroOptions{overflow:visible}
+}
+@media(max-height:320px){
+ .heroEditor{gap:4px}
+ .heroInfo{padding:4px}
+ .heroEditor .heroTitleRow{padding-inline:2px}
+ #office .heroEditor #heroTitle{font-size:17px}
+ #office .heroEditor .heroDice{min-height:31px;padding:4px 12px}
+ #office .heroEditor footer button{padding-inline:5px;font-size:14px}
+}
+#office .cinemaTop{flex-wrap:wrap}
+#office .comicHead b{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;overflow:hidden}
+.comicHead b em{font-style:normal}
+#office .comicHead .heroNameTag{color:#ffdc6f;letter-spacing:normal;line-height:1.2}
+.heroNameTag{max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playCard .endTerm .heroNameTag{display:inline-block;vertical-align:middle;margin-left:7px;max-width:min(45%,16em);font-weight:900;color:#116c60}
+#playCard .heroSeal{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;gap:4px;max-width:55%;padding:2px 9px 2px 2px;border-radius:24px;background:#fff9e7ee;box-shadow:0 2px 0 #45244545;color:#125a55;font-size:clamp(12px,3.35cqw,16px);font-weight:950;line-height:1.2;user-select:none;pointer-events:none}
+#playCard .heroSeal svg{flex:none;width:clamp(28px,8cqw,42px);height:clamp(28px,8cqw,42px)}
+#playCard .heroSeal:not(:has(bdi)){padding:2px}
+@media(max-width:540px),(max-height:600px){
+ #playCard .heroSeal{right:4px;bottom:4px}
+ #office .comicHead b:has(.heroNameTag) em{display:none}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #playCard .heroSeal{flex-direction:column;bottom:auto;top:3px;right:3px;max-width:78%;padding:2px 5px;font-size:11px;gap:1px;border-radius:12px}
+ #playCard .heroSeal svg{width:23px;height:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ #office .heroEditor *{transition:none!important}
+}
+
+</style></head><body class="playing" data-edition="26">
 <header><div class="brand"><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" fill="#ffc867" rx="11"/><path d="M6 31V19l7-6 6 6v12zM21 31V8h8v23zm10 0V16h4v15Z" fill="#124743"/><path stroke="#ffda8d" stroke-width="2" d="M11 31v-7h3v7m10-18h2m-2 5h2m-2 5h2"/></svg><div><b>圣保罗 · 自由建城</b><small>SÃO PAULO　 /　 LIVRE</small></div></div>
 <label class="builderLanguage"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><select id="builderLang" aria-label="界面语言"><option value="zh" lang="zh-CN">中文</option><option value="pt" lang="pt-BR">Português</option><option value="en" lang="en">English</option></select></label>
 <button id="switch" class="main">规划图</button><button id="undo" title="撤销 Ctrl Z">↶ 撤销</button><button id="redo" title="重做 Ctrl Y">↷</button>
@@ -43245,12 +43370,13 @@ function gameAction(k){
   if(k==='main')return openTitle();
   if(['modes','log','album','settings'].includes(k))return showMenu(k);
   if(k==='look')return showMenu('settings');
+  if(k==='hero-ok'&&menuPage==='hero')return heroEditor.accept();
+  if(k==='hero-preview'&&menuPage==='cinema')return heroEditor.open('');
   if(k.startsWith('begin-')){
    const id=k.slice(6);
    streetVoice.preload();
    if(backToWorkshop||storyTrial)return beginMode(id);
-   if(!inTitle)cast.next();
-   return opening.start(id)
+   return heroEditor.open(id)
   }
   if(k==='timer'){
    if(storyTrial)return;
@@ -43345,12 +43471,12 @@ function startNewDeal(p,mode){
  }
  cast.commit()
 }
-function playSnapshot(){return {shuffle:sessionShuffle,child:cast.session(),climate:atmosphere.save(),collection:album.save(),session:album.session(),lang,seconds:secondsLeft,timer:gameTimer,mode:modeId}}
+function playSnapshot(){return {shuffle:sessionShuffle,child:cast.session(),hero:cast.profile(),climate:atmosphere.save(),collection:album.save(),session:album.session(),lang,seconds:secondsLeft,timer:gameTimer,mode:modeId}}
 function restoreGame(data){
  streetVoice.clear();
  const v=data.play||{};
  sessionShuffle=Number.isInteger(v.shuffle)&&v.shuffle>=0&&v.shuffle<=4294967295?v.shuffle:null;
- cast.restore(v.child);atmosphere.reset(v.climate);album.resume(v);
+ cast.restore(Number.isInteger(v.hero?.id)?v.hero:v.child);atmosphere.reset(v.climate);album.resume(v);
  if(['zh','pt','en'].includes(v.lang))lang=v.lang;
  document.documentElement.lang=lang==='pt'?'pt-BR':lang;
  gameTimer=v.timer!==false;reading=null;
@@ -43382,7 +43508,7 @@ function openTitle(newSession=false){
  if(newSession)opening.preview()
 }
 function resumeTitle(){
- cast.restore(cast.session());
+ cast.restore(cast.profile());
  $('gameStart').hidden=true;$('gameStart').replaceChildren();inTitle=false;hasPlayed=true;closeMenu();scene.pause(paused);gameRender()
 }
 function beginMode(id){
@@ -43428,10 +43554,12 @@ function showMenu(page='pause',returning=false){
  dialog.dataset.page=page;
  if(page==='cloud'){
   html=mandateSaves.content(back)
+ }else if(page==='hero'){
+  html=heroEditor.panel()
  }else if(page==='comic'){
   html=opening.panel()
  }else if(page==='cinema'){
-  html=opening.theatre()
+  heroEditor.review();html=opening.theatre()
  }else if(page==='guide'||page==='quit'||page==='quit-help'){
   html=introGuide.content(page)
  }else if(page==='pause'){
@@ -43446,16 +43574,19 @@ function showMenu(page='pause',returning=false){
  }else if(page==='log'){
   html=head(log)+termBook(m)+back
  }else if(page==='album'){
+  if(inTitle&&cast.previous())Carpet.setPlayer(cast.previous());
   html=head(collection)+album.page()+back
  }
  office.innerHTML=html;dialog.scrollTop=0;scene.pause(true);
  if(!dialog.open){if(page==='guide')dialog.show();else dialog.showModal()}
+ if(page==='hero')heroEditor.mount();
  if(page==='comic')opening.mount();
  if(page==='guide')introGuide.mount();
  if(page==='album')album.mount();
  if(page==='settings'){mountSettings();if(settingsY)office.querySelector('.prefGrid').scrollTop=settingsY}
 }
 function backMenu(){
+ if(inTitle&&(menuPage==='album'||menuPage==='cinema'))cast.cancel();
  if(menuPage==='comic')return opening.finish();
  if(menuPage==='guide')return introGuide.cancel();
  if(menuPage==='album'&&album.up())return;
@@ -43484,7 +43615,7 @@ function paperBody(q,answer,report,l,v,preview=false){
   return '<small>'+encode(a?.note||Legacy.note(e.note,l))+'</small>'
  }).join('');
  const timeout=report.side===2,late=timeout?Legacy.timeout(q.id,l):null;
- return '<div class="cityPaper"><div class="gazTitle"><b>'+z('Gazeta do Tapete','The Carpet Gazette','圣保罗市报')+'</b>'+ga('stamp')+'</div><div class="edNum"><strong>№ '+report.round+'</strong>　/　'+encode(q.series||plan.cityName||z('São Paulo','São Paulo','圣保罗'))+'</div><div class="edIll">'+cardPicture(q,report.side,!preview)+'</div><h2>'+encode(late?.headline||q.headline)+'</h2><p>'+encode(late?.news||answer.news)+'</p>'+due+
+ return '<div class="cityPaper"><div class="gazTitle"><b>'+z('Gazeta do Tapete','The Carpet Gazette','圣保罗市报')+'</b>'+ga('stamp')+'</div><div class="edNum"><strong>№ '+report.round+'</strong>　/　'+encode(q.series||plan.cityName||z('São Paulo','São Paulo','圣保罗'))+'</div><div class="edIll">'+cardPicture(q,report.side,!preview)+(preview?'':heroEditor.seal())+'</div><h2>'+encode(late?.headline||q.headline)+'</h2><p>'+encode(late?.news||answer.news)+'</p>'+due+
   (answer?.delay?'<small>'+z('Efeito em '+answer.delay+' turnos','Also takes effect in '+answer.delay+' turns',answer.delay+' 回合后产生延迟影响')+'</small>':'')+
   (v?'<div class="impact">'+encode(effectText(v,l))+'</div>':'')+
   '<div class="signed">'+report.change.map((x,i)=>'<span class="'+(x<0?'debit':'credit')+'">'+glyph(i)+plus(x)+'</span>').join('')+'</div>'+
@@ -43567,7 +43698,7 @@ function gameRender(){
   const a=Legacy.ending(s,plan.metrics,lang),result=s.final?null:Legacy.challenge(s,plan.metrics,modeId),renew=Legacy.canRenew(s,plan.metrics,modeId);
   if(!inTitle&&!backToWorkshop)album.finish(s,a.id);
   const title=s.final?tr('Final da história','Story ending','剧情结局'):result===true?tr('Desafio concluído','Challenge won','挑战成功'):result===false?tr('Desafio perdido','Challenge lost','挑战未达标'):tr('Fim de mandato','Term complete','任期结局');
-  d.innerHTML='<div class="endTerm">'+ga(a.art,'',true)+'<div><small>'+title+'　·　'+a.id+' / 13</small><h2>'+encode(a.title)+'</h2><p>'+encode(a.story)+'</p><div class="signed">'+Mayor.values(plan.metrics).map((v,i)=>'<span>'+glyph(i)+v+'</span>').join('')+'</div><div class="endActions">'+btn('game|finale',tr('Rever história','Replay comic','重播漫画'),'replayEnd')+btn('game|toggle',tr('Passear pela cidade','Explore the city','自由观看城市'),'visitEnd','id="visitEnd" aria-keyshortcuts="V"')+'</div><div class="seal">'+(storyTrial?btn('game|restart-trial',tr('Repetir','Retry','重试'),'stamp'):renew?btn('game|renew',tr('Próximo mandato','Next term','下一届'),'stamp'):btn('game|begin-'+modeId,tr('Jogar novamente','Play again','再玩一次'),'stamp'))+(storyTrial?btn('game|leave',tr('Árvore','Tree','返回剧情树')):btn('game|album',tr('Álbum','Album','纪念册'))+btn('game|main',tr('Menu','Menu','主菜单')))+'</div></div></div>';
+  d.innerHTML='<div class="endTerm">'+ga(a.art,'',true)+'<div><small>'+title+'　·　'+a.id+' / 13</small>'+heroEditor.tag()+'<h2>'+encode(a.title)+'</h2><p>'+encode(a.story)+'</p><div class="signed">'+Mayor.values(plan.metrics).map((v,i)=>'<span>'+glyph(i)+v+'</span>').join('')+'</div><div class="endActions">'+btn('game|finale',tr('Rever história','Replay comic','重播漫画'),'replayEnd')+btn('game|toggle',tr('Passear pela cidade','Explore the city','自由观看城市'),'visitEnd','id="visitEnd" aria-keyshortcuts="V"')+'</div><div class="seal">'+(storyTrial?btn('game|restart-trial',tr('Repetir','Retry','重试'),'stamp'):renew?btn('game|renew',tr('Próximo mandato','Next term','下一届'),'stamp'):btn('game|begin-'+modeId,tr('Jogar novamente','Play again','再玩一次'),'stamp'))+(storyTrial?btn('game|leave',tr('Árvore','Tree','返回剧情树')):btn('game|album',tr('Álbum','Album','纪念册'))+btn('game|main',tr('Menu','Menu','主菜单')))+'</div></div></div>';
   scene.pause(true);opening.present(s,a.id);return
  }else if(report){
   d.innerHTML=paperBody(q,q.answer[vote.side],report,lang,vote.project)
@@ -44024,7 +44155,7 @@ function cardPicture(q,side,live=false){
 }
 function cardBody(q,lang,preview=false){
  const l=q.layout||Deck.layout(),hint=lang==='zh'?'左右拖动整张卡牌，或点选下方提案':lang==='pt'?'Arraste a carta ou toque em uma opção':'Drag the card or tap a choice';
- const pic='<div class="cardFrame" style="height:'+l.height+'cqw"><div style="transform:translate('+l.x+'%,'+l.y+'%) scale('+l.zoom/100+')">'+cardPicture(q,undefined,!preview)+'</div></div>';
+ const pic='<div class="cardFrame" style="height:'+l.height+'cqw"><div style="transform:translate('+l.x+'%,'+l.y+'%) scale('+l.zoom/100+')">'+cardPicture(q,undefined,!preview)+'</div>'+(preview?'':heroEditor.seal())+'</div>';
  const title='<h2>'+encode(q.title)+'</h2>',body='<p>'+encode(q.question)+'</p>';
  const style='--paper-card:'+l.paper+';--ink-card:'+l.ink+';--accent-card:'+l.accent+';--type-card:'+l.size/100+';--align-card:'+l.align+';--title-size:'+l.title/100+';--option-size:'+l.options/100+';--type-gap:'+l.gap+'cqw;--rad:'+l.radius+'px';
  return '<div class="deskCard voting" style="'+style+'"><div '+(preview?'':'id="ballot" tabindex="0"')+' class="voteText">'+
@@ -45202,7 +45333,7 @@ const introGuide=(()=>{
   action('guide-'+k)
  }
  function key(e){
-  if(e.key==='Escape'){e.preventDefault();cancel();return}
+  if(e.key==='Escape'){e.preventDefault();cast.cancel();cancel();return}
   if(e.key==='Enter'&&e.target.matches('button'))return;
   if(['ArrowLeft','ArrowRight','Enter'].includes(e.key)){e.preventDefault();choose(e.key==='ArrowRight')}
  }
@@ -45219,9 +45350,36 @@ const introGuide=(()=>{
 // No text baked into the pictures. Units are drawn around a local origin.
 const Carpet=(()=>{
  const ink='#292244',navy='#204362',milk='#fff9e4',white='#fffef8',gold='#ffbe39',sun='#ffe370',red='#fb594b',wine='#b23749',green='#168e83',mint='#71ddbf',sky='#72d7ed',blue='#307dba',pink='#ff92a8',lilac='#a691e0',wood='#bd6550',skin='#c8734e',hair='#422941',none='none';
- let player=0;
- const faces=[['#ffbe7c','#ed915e'],['#b76a46','#8b4436'],['#ffdab0','#ffa271']];
- const setPlayer=n=>{player=Number.isInteger(n)&&n>=0&&n<6?n:0};
+ // An old numeric actor is a complete preset. New saves can change any
+ // visual feature independently without changing that actor's story ID.
+ const faces=[
+  ['#ffbe7c','#ed915e'],['#b76a46','#8b4436'],['#ffdab0','#ffa271'],
+  ['#da8a54','#b5563e'],['#874a36','#602d32'],['#f7c1a0','#d98169']
+ ];
+ const skins=Object.freeze(faces.map(([c])=>c));
+ const shirts=Object.freeze([gold,'#65d6b2','#56b7ed','#ff7365',lilac,pink,'#fff2cd',blue]);
+ const index=(v,total,fallback=0)=>Number.isInteger(v)&&v>=0&&v<total?v:fallback;
+ function normalize(value){
+  const v=value&&typeof value==='object'&&!Array.isArray(value)?value:{id:value};
+  const id=index(v.id,6),label=typeof v.name==='string'?v.name:'';
+  const clean=label.replace(/[\x00-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g,'').trim();
+  return {id,hair:index(v.hair,6,id),skin:index(v.skin,skins.length,id>>1),shirt:index(v.shirt,shirts.length,id>>1),
+   outfit:index(v.outfit,4),name:Array.from(clean).slice(0,16).join('').trim()}
+ }
+ let hero=normalize(0);
+ const setPlayer=value=>{hero=normalize(value)};
+ const heroKey=()=>[hero.id,hero.hair,hero.skin,hero.shirt,hero.outfit].join('-');
+ // Keep only recent prints. Names never enter the markup or cache keys.
+ function artCache(limit){
+  const images=new Map();
+  return {
+   get:key=>images.get(heroKey()+'-'+key),
+   save(key,src){
+    if(images.size>=limit)images.delete(images.keys().next().value);
+    images.set(heroKey()+'-'+key,src);return src
+   }
+  }
+ }
  const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
  const attr=(c,w)=>' fill="'+c+'"'+(w?' stroke="'+ink+'" stroke-width="'+w+'"':'');
  const r=(x,y,w,h,c,rad=0,b=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'"'+attr(c,b)+'/>';
@@ -45232,7 +45390,7 @@ const Carpet=(()=>{
  const at=(x,y,s,art,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')">'+art+'</g>';
  const anim=(name,art)=>'<g class="toy-'+name+'">'+art+'</g>';
  const grad=(n,a,b)=>'<linearGradient id="'+n+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
- const defs=(a,b)=>'<defs>'+grad('sky',a,b)+grad('room','#71bba8','#f5d18b')+grad('face',...faces[player>>1])+grad('floor','#ffe6a7','#e49a67')+
+ const defs=(a,b)=>'<defs>'+grad('sky',a,b)+grad('room','#71bba8','#f5d18b')+grad('face',...faces[hero.skin])+grad('floor','#ffe6a7','#e49a67')+
  '<pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle fill="#502942" r="1.65" cx="4" cy="5" opacity=".11"/></pattern></defs>';
  const star=(x,y,s,c=milk)=>at(x,y,s,p('M0 -20Q2 -2 16 0Q2 2 0 20Q-2 2 -16 0Q-2 -2 0 -20',c));
  const badge=(x,y,s,c=gold)=>at(x,y,s,p('M0 -24L8 -9L25 -6L13 6L16 23L0 15L-16 23L-13 6L-25 -6L-8 -9Z',c,3));
@@ -45274,43 +45432,92 @@ const Carpet=(()=>{
  }
  const smile=(mood=0)=>mood===1?l('M-11 0Q0 -8 11 0'):mood===2?e(0,0,8,10,ink):
    p('M-17 -4Q0 1 17 -4C16 21 -16 21 -17 -4Z',ink,3)+p('M-10 8Q-1 1 10 8Q1 16 -10 8',pink);
- // The six children keep their silhouettes and colors across the whole story.
- function head(mood=0){
-  const style=player>>1,girl=player%2,h=[hair,'#231e36','#a7402e'][style],
-   light=['#83505a','#564167','#dc6840'][style],ear=faces[style][1],cheek=['#ed7556','#c75743','#ff8f73'][style];
+ // The button previews and all poses share the front and back hair layers.
+ function hairstyle(id){
+  const style=id>>1,trim=id%2,h=[hair,'#231e36','#a7402e'][style],light=['#83505a','#564167','#dc6840'][style];
   const curls=p('M-60 -1Q-80 -9 -70 -33C-95 -57 -63 -82 -47 -76Q-40 -100 -15 -91Q4 -115 24 -90C52 -102 66 -75 62 -69Q95 -58 73 -30Q77 -9 59 1L48 -30Q29 -21 15 -40C7 -23 -15 -22 -24 -34Q-36 -16 -50 -24Z',h,5)+
    l('M-63 -55Q-61 -68 -48 -66M-26 -70Q-19 -81 -8 -77M32 -74Q45 -77 47 -66',light,6);
   const bow=p('M0 1C-29 -24 -28 24 0 4C29 24 29 -26 0 1Z',red,3)+d(0,2,6,gold,3);
   let back='',front=curls+star(-56,-45,.48,sun);
-  if(style===0&&girl){
+  if(style===0&&trim){
    back=rep(2,i=>at(i?64:-64,-65,1,d(0,0,29,h,5)+l('M-17 -7Q-13 -19 0 -19',light,5)));
-   front=curls+at(58,-60,1,bow,21)+at(-58,-60,1,bow,-21)+star(-42,-39,.68,sun)
+   front=curls+at(58,-60,1.12,bow,21)+at(-58,-60,1,bow,-21)+badge(-42,-39,.45,sun)
   }else if(style===1){
-   back=girl?at(38,-92,1,rep(7,i=>d(Math.cos(i*.9)*22,Math.sin(i*.9)*15,17,h,4))+e(0,0,31,25,h)+l('M-25 -10Q-21 -20 -12 -17M4 -20Q13 -24 19 -15',light,5)):
+   back=trim?at(46,-84,.95,rep(7,i=>d(Math.cos(i*.9)*22,Math.sin(i*.9)*15,17,h,4))+e(0,0,31,25,h)+l('M-25 -10Q-21 -20 -12 -17M4 -20Q13 -24 19 -15',light,5)):
     rep(9,i=>d(68*Math.cos(i*.3927),-24-61*Math.sin(i*.3927),21,h,4));
-   front=girl?p('M-62 2Q-97 -87 -3 -93Q87 -96 63 0L50 -35Q10 -24 -24 -62Q-27 -34 -52 -29Z',h,5)+l('M-67 -31C-57 -97 49 -116 68 -38',gold,9)+
-    l('M-1 -61Q18 -45 36 -48',light,5)+star(-55,-54,.56,milk):curls+star(49,-39,.58,mint)
-  }else if(style===2&&girl){
+   front=trim?p('M-62 2Q-97 -87 -3 -93Q87 -96 63 0L50 -35Q10 -24 -24 -62Q-27 -34 -52 -29Z',h,5)+l('M-67 -31C-57 -97 49 -116 68 -38',gold,9)+
+    l('M-1 -61Q18 -45 36 -48',light,5)+flower(-55,-54,.34,milk):curls+star(49,-39,.58,mint)
+  }else if(style===2&&trim){
    back=p('M-77 34Q-76 -88 0 -88Q78 -87 78 35Q55 54 0 50Q-48 55 -77 34Z',h,5);
    front=p('M-63 13C-95 -125 96 -125 64 12L48 -27H16L8 -44L5 -27H-47Z',h,5)+
-    l('M-41 -47Q-40 -60 -24 -64M-10 -67L-6 -68',light,6)+at(54,-43,1,r(-5,-17,10,34,mint,5,3),-27)+star(55,-45,.43,milk)
+    l('M-41 -47Q-40 -60 -24 -64M-10 -67L-6 -68',light,6)+at(54,-43,1,r(-7,-17,14,34,mint,7,3),-27)+heart(55,-44,.22,red)
   }else if(style===2){
    front=p('M-59 -2Q-78 -22 -62 -53L-76 -63Q-43 -92 -8 -88Q28 -108 47 -78Q84 -73 61 0L39 -53Q15 -18 -36 -17L-24 -34L-50 -27Z',h,5)+
     l('M-40 -60Q-14 -77 5 -70M-21 -50L-8 -56',light,6)+star(54,-54,.47,sun)
   }
-  return '<g data-player="'+player+'">'+back+d(-61,6,16,ear,5)+d(61,6,16,ear,5)+
-   p('M-62 -8Q-70 -72 0 -72Q70 -72 62 -8V17C62 78 -62 78 -62 17Z','url(#face)',5)+
+  return {back,front}
+ }
+ const chin='M-62 -8Q-70 -72 0 -72Q70 -72 62 -8V17C62 78 -62 78 -62 17Z';
+ const accents=['#b3583f','#6e322d','#c66b54','#8b382d','#492032','#b95948'];
+ const cheeks=['#ed7556','#c75743','#ff8f73','#cc553d','#a4413b','#eb8072'];
+ let iconId=0;
+ function wig(value){
+  const id=index(value,6),{back,front}=hairstyle(id),key='spHair'+(++iconId);
+  const top=[-157,-156,-157,-163,-154,-126][id];
+  const behind=back?'<defs><clipPath id="'+key+'"><path clip-rule="evenodd" d="M-110 -176H110V64H-110Z'+chin+'"/></clipPath></defs><g clip-path="url(#'+key+')">'+back+'</g>':'';
+  return '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="64" height="64" viewBox="-106 '+top+' 212 212" stroke-linecap="round" stroke-linejoin="round">'+behind+front+'</svg>'
+ }
+ function head(mood=0,v=hero,fill='url(#face)'){
+  const {back,front}=hairstyle(v.hair),ear=faces[v.skin][1],detail=accents[v.skin],cheek=cheeks[v.skin];
+  return '<g data-player="'+v.id+'" data-haircut="'+v.hair+'">'+back+
+   d(-61,6,16,ear,5)+d(61,6,16,ear,5)+l('M-70 7Q-69 1 -63 5M70 7Q69 1 63 5',detail,4)+p(chin,fill,5)+
    e(-45,23,12,7,cheek)+e(45,23,12,7,cheek)+eyes(0,6,.98,mood===1)+
-   l('M-4 18Q-1 23 4 19',style===1?'#6e322d':'#b3583f',3.6)+at(0,34,.91,smile(mood))+front+'</g>'
+   l('M-49 24L-47 21M-43 24L-41 21M41 24L43 21M47 24L49 21','#ffe9b9a6',2.3)+
+   l('M-4 18Q-1 23 4 19',detail,3.6)+at(0,34,.91,smile(mood))+front+'</g>'
+ }
+ function top(v,mayor,compact=false){
+  const c=shirts[v.shirt];
+  const tee=p('M-86 165L-78 100Q-72 59 -28 57H28Q72 59 78 100L86 165Z',c,6)+
+   p('M-79 162L-56 101Q-58 149 76 123L83 162Z','#3124502b')+
+   l('M-67 92Q-63 81 -52 77','#ffffff7b',6);
+  const neck=p('M-24 56Q0 90 24 56L22 36H-22Z',faces[v.skin][1],3);
+  let clothes;
+  switch(v.outfit){
+   case 1: // denim bib, straps and brass buttons
+    clothes=neck+p('M-47 161V96L-53 65L-30 57L-25 91H25L30 57L53 65L47 96V161Z',navy,4)+
+     r(-24,115,48,34,blue,8,3)+l('M-18 122H18',milk,3)+d(-36,94,7,gold,3)+d(36,94,7,gold,3);break;
+   case 2: // padded hood and cords
+    clothes=p('M0 98Q-88 76 -70 49Q-58 30 0 44Q58 30 70 49Q88 76 0 98Z',c,5)+
+     p('M0 87L-53 53Q0 32 53 53Z','#29224477')+neck+
+     l('M-22 89V122M22 89L26 125',milk,6)+d(-22,122,5,gold,3)+d(26,125,5,gold,3);break;
+   case 3: // folded collar with button placket
+    clothes=neck+l('M0 83V161','#29224455',4)+
+     p('M-35 49L0 74L35 49L56 63L25 98L0 77L-25 98L-56 63Z',milk,5)+
+     d(0,103,5,milk,3)+d(0,134,5,milk,3);break;
+   default:clothes=p('M-42 60Q0 123 42 60L23 52H-23Z',green,4)+neck
+  }
+  const strap=compact?'M53 69L-33 140':'M47 68L-56 168';
+  const sash=mayor?l(strap,ink,compact?25:39)+l(strap,green,compact?20:32)+
+   l(strap,sun,compact?10:14)+l(strap,blue,compact?5:7)+
+   (compact?d(33,86,17,blue,4)+badge(33,86,.52,sun):badge(-28,141,.75)):badge(38,109,.67,green);
+  return '<g data-outfit="'+v.outfit+'">'+tee+clothes+sash+'</g>'
  }
  function child(mood=0,mayor=false){
-  return p('M-86 165L-78 100Q-72 59 -28 57H28Q72 59 78 100L86 165Z',[gold,'#65d6b2','#56b7ed'][player>>1],6)+
-   p('M-42 60Q0 123 42 60L23 52H-23Z',green,4)+p('M-24 56Q0 90 24 56Z',faces[player>>1][1],3)+
-   (mayor?l('M47 68L-56 168',ink,39)+l('M47 68L-56 168',green,32)+l('M47 68L-56 168',sun,14)+l('M47 68L-56 168',blue,7)+badge(-28,141,.75):badge(38,109,.67,green))+
-   anim('nod',head(mood))
+  return top(hero,mayor)+anim('nod',head(mood))
  }
+ function portrait(value=hero){
+  const v=normalize(value),key='spPortrait'+(++iconId),face=key+'Skin';
+  // Inlined avatars share a document. A unique paint server and crop for
+  // every instance keep two previews of even the same actor independent.
+  return '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="128" height="128" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">'+
+   '<defs>'+grad(face,...faces[v.skin])+'<clipPath id="'+key+'">'+d(128,128,122,white)+'</clipPath></defs>'+
+   d(128,128,125,milk)+d(128,128,122,'#ffedb6')+
+   '<g clip-path="url(#'+key+')">'+d(128,144,103,'#fff7d6')+star(26,138,.7,gold)+star(225,152,.79,gold)+
+   at(128,137,1,top(v,true,true)+head(0,v,'url(#'+face+')'))+'</g>'+d(128,128,123,none,4)+'</svg>'
+ }
+ const familySkin=mother=>mother?'#aa533c':'#f0ab69';
  function parent(mother,mood='smile',home=false){
-  const c=mother?green:navy,face=mother?'#aa533c':'#f0ab69';
+  const c=mother?green:navy,face=familySkin(mother);
   return (mother?d(-1,-19,79,hair,5)+d(-48,-89,31,hair,5):'')+
    p('M-87 203L-80 104Q-77 63 -25 47H25Q77 63 80 104L87 203Z',c,6)+
    p('M-36 55L0 128L36 55Z',milk,4)+p('M-26 38V62Q0 87 26 62V38Z',face,5)+
@@ -45337,7 +45544,9 @@ const Carpet=(()=>{
 
  const ticks=()=>rep(12,i=>at(0,0,1,l('M0 -47V-40',ink,4),30*i));
  const clock=()=>d(0,0,64,red,5)+d(0,0,54,milk,4)+ticks()+l('M-20 12L0 0V-36',ink,6)+anim('hand',l('M0 -38V10',red,3))+d(0,0,5,ink);
- const palm=(x,y,s=1)=>at(x,y,s,r(-29,-15,58,32,faces[player>>1][0],16,4)+l('M-11 5V14M4 5V13','#b35640',3));
+ const hand=(x,y,s,c,detail)=>at(x,y,s,r(-29,-15,58,32,c,16,4)+l('M-11 5V14M4 5V13',detail,3));
+ const palm=(x,y,s=1)=>hand(x,y,s,skins[hero.skin],accents[hero.skin]);
+ const adultPalm=(mother,x,y,s=1)=>hand(x,y,s,familySkin(mother),mother?'#6f3835':'#b35640');
  const road=()=>p('M-20 280Q301 303 820 268V401H-20Z',navy,6)+rep(10,i=>r(81*i,357,48,8,milk,3));
  const bulb=()=>d(0,0,57,'#fff29988')+d(0,0,39,sun,5)+r(-19,32,38,23,milk,7,5)+l('M-8 29L-15 0L0 7L15 0L8 29M-17 44H18',ink,4)+l('M-25 -12Q-21 -22 -10 -25',white,6)+rep(7,i=>at(0,0,1,l('M0 -53V-67',gold,6),-108+i*36));
  const sparkles=()=>anim('glow',star(86,72,1.22)+star(122,45,.55)+star(668,97,1)+star(700,62,.61)+star(305,162,.83));
@@ -45350,7 +45559,7 @@ const Carpet=(()=>{
     skyline(240,231,'#543956',ink,sun)+r(-20,111,285,13,milk,0,4)+r(135,-6,13,239,milk,0,4)+r(-11,228,307,20,milk,4,5)+
     r(417,-8,413,370,wood,0,6)+r(434,-8,389,370,navy,0,5)+r(456,27,331,322,'#356687',14,4)+
     at(346,75,.83,clock())+at(673,143,.99,parent(false),5)+at(503,165,.94,parent(true),-5)+
-    at(205,183,1.41,child(1),-4)+p('M-20 300H374L542 390H-20Z','url(#floor)',5)+
+    at(205,183,hero.hair===3?1.34:1.41,child(1),-4)+p('M-20 300H374L542 390H-20Z','url(#floor)',5)+
     e(178,359,104,13,'#ba584f88')+palm(109,310,1.14)+palm(280,309,1.1)+at(185,310,.71,bus(red))+
     at(57,286,.65,bear(),-8)+anim('glow',heart(592,68,.7,pink))
   }
@@ -45370,7 +45579,7 @@ const Carpet=(()=>{
    anim('cloud',cloud(95,127,.87)+cloud(585,90,1.15)+cloud(684,145,.55))+
    skyline(800,288,'#3595ae','#22789c','#a2e8ce')+at(626,200,.87,bridge())+tower(148,279,.93,red,145)+tower(59,290,1.1,mint,95)+
    l('M-12 0Q385 136 812 -8',ink,4)+rep(13,j=>at(29+j*62,10+56*Math.sin(j*.26),1,p('M-20 0H20L3 33Z',[gold,green,red,milk][j%4],3),17-3*j))+
-   at(382,148,1.35,child(0,true),-5)+at(554,196,.78,bear(),8)+road()+
+   at(382,158,hero.hair===3?1.16:1.3,child(0,true),-5)+at(554,196,.78,bear(),8)+road()+
    at(634,277,.86,anim('parade',bus(gold)))+at(169,306,1.12,anim('drive',car(red)))+sparkles()+at(255,143,.87,shine(0,0))+anim('idea',heart(524,98,.82))
  }
 
@@ -45434,7 +45643,7 @@ const Carpet=(()=>{
  const chef=()=>at(-17,-1,1,head(),-7)+at(50,36,.57,letter(),21);
  const waves=()=>rep(3,j=>at(0,20+j*27,1,p('M-89 0Q-67 -28 -44 0T0 0T44 0T89 0V26H-89Z',j%2?sky:blue,5)));
  const snail=()=>p('M-101 51Q-41 27 26 34Q45 33 41 -23H87V12Q87 77 10 77H-93Z',mint,5)+d(-26,-3,62,red,5)+l('M-72 8C-78 -45 -13 -65 8 -20C30 29 -47 47 -47 5Q-47 -19 -26 -14',sun,9)+d(43,-32,20,milk,5)+d(84,-32,20,milk,5)+d(48,-32,8,ink)+d(89,-32,8,ink);
- const hornCar=()=>at(15,-46,.6,head(),9)+at(-52,-29,.44,horn(),-155)+at(1,35,1.04,car())+badge(1,42,.55,sun);
+ const hornCar=()=>at(15,-58,.56,child(),9)+at(-52,-29,.44,horn(),-155)+at(1,35,1.04,car())+badge(1,42,.55,sun);
  const pile=()=>at(-49,3,.94,coin(),-20)+at(43,-23,1,coin(),14)+coin(0,34,1.04);
  const cotton=()=>p('M-34 0L0 92L34 0Z',milk,5)+d(0,-22,67,pink,5)+d(-38,5,38,pink,5)+d(38,5,38,pink,5)+d(0,-16,57,pink)+eyes(0,-16,.85)+smile();
  const busQueue=()=>at(3,0,.93,bus(green));
@@ -45460,7 +45669,7 @@ const Carpet=(()=>{
   ZT:'cap-coin candy-coin shop-cash couch-coin bridge-coin clock-ticket train-coin ticket-stick button-coin safe-cap dice-cash choco-heart tin-ticket pile-shop cash-stick',
   S:'party-heart merry-clock plant-butterfly bear-merry butterfly-flower ticket-coin cake-flower bear-sign honey-bear moon-bear bus-clock giraffe-bus bus-sign coin-button button-bubble bun-coin ball-stick ball-note box-ball building-drop bridge-drop boat-drop bear-band band-button wheel-car moon-building rocket-moon moon-light clock-bun box-letter dust-letter bear-hair bridge-bus pile-button ball-sign books-sun bear-heart moon-rocket couch-bear letter-merry rocket-letter ticket-rocket robot-note letter-stick letter-chef plant-bun flower-bear clock-plant flower-light plant-sun plant-heart merry-note chair-merry bell-note tin-note horn-stick note-moon plant-light merry-moon light-note snail-flower butterfly-moon bus-moon'
  };
- const motifs=new Map(),cache=new Map();
+ const motifs=new Map(),cache=artCache(96);
  for(const [set,names] of Object.entries(chapters)){
   names.split(' ').forEach((name,i)=>motifs.set(set+(set==='S'?i+1:'_'+String(i+1).padStart(2,'0')),name.split('-')))
  }
@@ -45529,8 +45738,8 @@ const Carpet=(()=>{
   if(!motifs.has(id))return '';
   live=live&&allowsMotion();
   const variant=id==='S1'&&(side===0||side===1)?id+'-'+side:id;
-  const key=player+'-'+variant+(live?'-live':'');
-  if(cache.has(key))return cache.get(key);
+  const key=variant+(live?'-live':''),stored=cache.get(key);
+  if(stored)return stored;
   const [main,extra]=variant==='S1-0'?['merry','note']:variant==='S1-1'?['plant','butterfly']:motifs.get(id);
   const n=Number(id.replace(/\D/g,'')),night=main==='moon'||extra==='moon'||/^S(5[8-9]|6.)$/.test(id);
   const [a,b,c,f]=night?['#464786','#b291cf','#473766',sun]:[
@@ -45547,10 +45756,10 @@ const Carpet=(()=>{
    at(x,83,.46,anim('sidekick',model(extra)),n%2?15:-16)+anim('glint',star(77,188,.76))+anim('glint2',star(398,195,.66)+star(416,166,.44,sun))+
    at(n%2?118:357,108,.64,anim('ray',shine(0,0)),n%2?0:82);
   const src=illustration(scene,480,340,live);
-  cache.set(key,src);return src
+  return cache.save(key,src)
  }
- return {setPlayer,player:()=>player,panel,picture,
-  studio:{ink,navy,milk,white,gold,sun,red,wine,green,mint,sky,blue,pink,lilac,wood,skin,hair,none,
+ return {normalize,setPlayer,player:()=>hero.id,hero:()=>({...hero}),heroKey,portrait,wig,skins,shirts,panel,picture,
+  studio:{ink,navy,milk,white,gold,sun,red,wine,green,mint,sky,blue,pink,lilac,wood,skin,hair,none,artCache,adultPalm,
    rep,r,e,d,p,l,at,anim,defs,star,badge,heart,cloud,shine,skyline,bridge,tower,bus,car,eyes,smile,head,child,parent,
    coin,letter,note,bear,clock,palm,sign,block,flower,plant,moon,button,butterfly,books,boat,ball,bell,dice,robot,trainTicket,
    band,smallCity,box,waves,fluff,tip,merry,shop,horn,illustration,allowsMotion}}
@@ -45652,7 +45861,7 @@ const homeStories=(()=>{
 // pendants, wings, and the family) are nested independently of their poses.
 const homeArt=(()=>{
  const {ink,navy,milk,white,gold,sun,red,wine,green,mint,sky,blue,pink,lilac,wood,skin,hair,none,
-  rep,r,e,d,p,l,at,anim,defs,star,badge,heart,cloud,shine,skyline,bridge,tower,bus,car,eyes,smile,head,child,parent,
+  rep,r,e,d,p,l,at,anim,defs,star,badge,heart,cloud,shine,skyline,bridge,tower,bus,car,eyes,smile,head,child,parent,adultPalm,artCache,
   coin,letter,note,bear,clock,palm,sign,block,flower,plant,moon,button,butterfly,books,boat,ball,bell,dice,robot,trainTicket,
   band,smallCity,box,waves,fluff,tip,merry,shop,horn,illustration}=Carpet.studio;
  const shadow=(x,y,w)=>e(x,y,w,Math.max(5,w*.11),'#45244545');
@@ -45811,11 +46020,12 @@ const homeArt=(()=>{
   const adult=(m,x,y,z,a)=>at(x,y,z,anim(m?'mum':'dad',anim(!m&&n===3?'sneeze':m&&n===12?'bow':'breathe',parent(m,m?mom:dad))),a);
   const people=adult(!left,677,lean?136:123,1.04,lean?-11:5)+adult(left,486,lean?167:141,1.04,lean?-14:-5);
   const kidArt=at(164,176,1.29,child(kid,n!==10),kid===1?-7:6);
-  return kitchen(n)+people+kidArt+desk(284)+palm(85,290,1.07)+palm(243,291,1.05)+reaction(n)
+  return kitchen(n)+people+kidArt+desk(284)+palm(85,290,1.07)+palm(243,291,1.05)+reaction(n,left)
  }
- function reaction(n){
+ function reaction(n,mother){
+  const assisting=(x,y,s)=>adultPalm(mother,x,y,s);
   switch(n){
-   case 1:return at(349,221,.78,anim('wobble',pig(2)),155)+palm(432,242)+at(353,314,.53,anim('drop',coin()))+
+   case 1:return at(349,221,.78,anim('wobble',pig(2)),155)+assisting(432,242)+at(353,314,.53,anim('drop',coin()))+
     surprise(583,110,.69)+at(631,304,.77,bus());
    case 2:return at(335,290,.78,bridge())+zip(326,296,.45,bus())+at(96,319,.52,robot())+
     surprise(571,112,.68)+twinkle(265,102)+at(705,315,.6,pig());
@@ -45825,21 +46035,21 @@ const homeArt=(()=>{
     at(694,353,.52,patch())+surprise(574,133,.67);
    case 5:return tree(43,333,.87)+at(191,324,.57,bench())+at(338,291,.74,bell(),-8)+
     at(617,293,.84,anim('sleep',dog()))+float(755,306,.34,ball())+star(292,171,.72);
-   case 6:return at(95,327,.66,books())+at(327,269,.92,chart(),11)+palm(256,256)+palm(413,241)+
+   case 6:return at(95,327,.66,books())+at(327,269,.92,chart(),11)+palm(256,256)+assisting(413,241)+
     at(565,288,.73,anim('sleep',robot()),11)+at(738,315,.55,books())+float(748,95,.78,e(0,0,17,12,milk,4));
    case 7:return money(70,345,5,.65)+money(301,346,10,.87)+money(399,346,7,.84)+money(746,348,9,.96)+
     at(565,300,.74,bus())+surprise(577,119,.67)+at(176,324,.54,button());
    case 8:return at(201,304,.9,bus(wine)+at(-44,24,.21,band()))+surprise(601,117,.88)+
     at(534,319,.64,trainTicket(),8)+at(684,306,.74,trainTicket(),-11)+at(307,186,.73,shine(0,0));
-   case 9:return at(134,310,.8,suitcase(),-4)+at(426,254,.95,anim('hover',sock()),20)+palm(475,256)+
+   case 9:return at(134,310,.8,suitcase(),-4)+at(426,254,.95,anim('hover',sock()),20)+assisting(475,256)+
     at(704,292,.66,fluff())+l('M183 208L186 219',sky,6);
-   case 10:return at(348,247,1.05,ribbonBear(),-6)+at(445,266,.98,palm(0,0),-5)+
+   case 10:return at(348,247,1.05,ribbonBear(),-6)+at(445,266,.98,assisting(0,0),-5)+
     at(642,315,.7,bus(red))+at(82,338,.67,hat(),-14)+float(591,82,.77,heart(0,0,1,milk));
    case 11:return at(146,307,.63,pig(1))+at(580,302,.75,box())+
-    at(383,211,.8,anim('glint',clips()),27)+palm(422,255)+twinkle(328,170)+at(735,312,.46,wheelTape());
+    at(383,211,.8,anim('glint',clips()),27)+assisting(422,255)+twinkle(328,170)+at(735,312,.46,wheelTape());
    case 12:return visor(307,286,.84)+at(118,317,.78,trainTicket(),-8)+at(182,321,.73,trainTicket(),14)+
     float(571,80,.58,note(),15)+at(646,300,.84,merry())+party(15,true);
-   case 13:return at(312,254,.82,seed(),32)+palm(263,255)+palm(411,256)+
+   case 13:return at(312,254,.82,seed(),32)+palm(263,255)+assisting(411,256)+
     rep(4,i=>at(365+i*14,273,1,anim('seed'+i%2,e(0,0,5,8,wood,2)),32))+flutter(91,57,.44)+flowers(613,349,3,64)
   }
  }
@@ -45853,16 +46063,18 @@ const homeArt=(()=>{
   const reverse=[4,6,9,10,13].includes(n);
   const adult=(m,x,y,a)=>at(x,y,1.01,anim(n===3?'dance':'breathe',parent(m,[7,8,12,5,3].includes(n)?'laugh':'smile',true)),a);
   const jacket=n===10?driver():child(n===9?2:0,false);
+  const zoom=n===10||Carpet.hero().hair===3 ? .99 : 1.07;
   const snug=n===8||n===9||n===11,arms=snug?
    l('M161 180Q190 214 325 207M640 180Q573 218 482 207',ink,42)+
-   l('M161 180Q190 214 325 207',reverse?green:navy,34)+l('M640 180Q573 218 482 207',reverse?navy:green,34):'';
+   l('M161 180Q190 214 325 207',reverse?navy:green,34)+l('M640 180Q573 218 482 207',reverse?green:navy,34):'';
   const parents=adult(!reverse,snug?260:211,snug?120:132,snug?13:8)+adult(reverse,snug?543:590,snug?120:128,snug?-14:-9);
   const cloth=dawn?'#66c2ad':n===6?'#6ed8ea':n===12?'#9b81cb':'#e57059';
   return window+parents+arms+
-   at(401,snug?151:n===10?144:134,n===10?.99:1.07,jacket,reverse?-5:5)+
+   at(401,snug?151:n===10?144:138,zoom,jacket,reverse?-5:5)+
    desk(226,cloth)+rep(23,i=>at(36*i,363,1,p('M0 -8L14 0L0 8L-14 0Z','#ffefb6')))+
    p('M33 339L124 241H680L774 339Z',n===6?sky:'#fff2cd',4)+
-   (snug?palm(329,208,.78)+palm(468,207,.78):palm(129,230,1.18)+palm(670,229,1.18))+
+   (snug?adultPalm(!reverse,329,208,.78)+adultPalm(reverse,468,207,.78):
+    adultPalm(!reverse,129,230,1.18)+adultPalm(reverse,670,229,1.18))+
    palm(329,236,.98)+palm(472,235,.98)+
    endPlay(n)
  }
@@ -45910,12 +46122,12 @@ const homeArt=(()=>{
  }
  // Recompose the establishing panel for a square print. Each scene keeps
  // its own focal point, from the piggy bank to the two fairground rides.
- const prints=new Map();
+ const prints=artCache(96);
  draw.poster=function(key,live=false,round=false){
   if(!/^END_(0[1-9]|1[0-3])$/.test(key))return '';
   live=live&&Carpet.studio.allowsMotion();
-  const tag=Carpet.player()+'-'+key+(round?'-round':'')+(live?'-live':'');
-  if(prints.has(tag))return prints.get(tag);
+  const tag=key+(round?'-round':'')+(live?'-live':''),stored=prints.get(tag);
+  if(stored)return stored;
   const n=Number(key.slice(4));
   const [center,size]=[null,[418,552],[393,578],[384,550],[410,555],[394,476],[380,562],[395,530],[382,535],[431,560],[394,556],[387,578],[417,624],[389,491]][n];
   const up=Math.round((size-380)*.72),foot=size-380-up;
@@ -45928,7 +46140,7 @@ const homeArt=(()=>{
    '<defs><clipPath id="roundArt"><circle cx="128" cy="128" r="108"/></clipPath></defs>'+
    d(128,128,120,milk,6)+'<g clip-path="url(#roundArt)">'+at(128,128,216/size,at(-size/2,-size/2,1,print))+'</g>'+
    d(128,128,108,none,4),256,256,live):illustration(print,size,size,live);
-  prints.set(tag,poster);return poster
+  return prints.save(tag,poster)
  };
  // The display case uses the same toys as the comic. Only a single open
  // detail can move. The shelf can show all the stamps without animating.
@@ -45959,13 +46171,13 @@ const homeArt=(()=>{
  draw.medal=function(category,index,live=false){
   live=live&&Carpet.studio.allowsMotion();
   if(category==='ends')return draw.poster('END_'+String(index+1).padStart(2,'0'),live,true);
-  const tag=Carpet.player()+'-'+category+'-'+index+(live?'-live':'');
-  if(prints.has(tag))return prints.get(tag);
+  const tag=category+'-'+index+(live?'-live':''),stored=prints.get(tag);
+  if(stored)return stored;
   const art=keepsakes[category][index]();
   const badgeArt=defs(sky,milk)+d(128,128,120,milk,6)+d(128,128,108,[sky,mint,lilac,pink][index%4],4)+
    d(128,128,109,'url(#dots)')+twinkle(52,67,.85)+twinkle(197,183,.61)+at(128,126,1,anim('pop',art));
   const src=illustration(badgeArt,256,256,live);
-  prints.set(tag,src);return src
+  return prints.save(tag,src)
  };
  return draw
 })();
@@ -46093,7 +46305,8 @@ const opening=(()=>{
  const total=3,posters=new Map();
  let shelfY=0,rows=[];
  function thumbnail(id){
-  const key=Carpet.player()+'-'+id;
+  const key=Carpet.heroKey()+'-'+id;
+  if(posters.size>=13&&!posters.has(key))posters.clear();
   if(!posters.has(key)){
    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" width="800" height="380">'+homeArt(id,0)+'</svg>';
    posters.set(key,'data:image/svg+xml;base64,'+btoa(svg))
@@ -46112,7 +46325,7 @@ const opening=(()=>{
   const caption=end?'E'+String(end).padStart(2,'0')+' · '+tr('Em casa','Home','回家'):'SÃO PAULO';
   const art=end?homeArt(end,index):Carpet.panel(index);
   const marks='<div class="comicMarks">'+rep(total,i=>'<i class="'+(index===i?'here':'')+'"></i>')+'</div>';
-  return '<section class="comicPage" data-player="'+Carpet.player()+'"'+(end?' data-ending="E'+end+'"':'')+' data-scene="'+(index+1)+'"><div class="comicHead"><b>'+caption+'</b><span>0'+(index+1)+' / 03</span>'+comicDub.controls()+btn('game|comic-skip',tr('Pular','Skip','跳过'))+'</div>'+
+  return '<section class="comicPage" data-player="'+Carpet.player()+'"'+(end?' data-ending="E'+end+'"':'')+' data-scene="'+(index+1)+'"><div class="comicHead"><b><em>'+caption+'</em>'+heroEditor.tag()+'</b><span>0'+(index+1)+' / 03</span>'+comicDub.controls()+btn('game|comic-skip',tr('Pular','Skip','跳过'))+'</div>'+
    '<div class="comicBox"><svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+art+'</svg><i></i></div>'+
    '<div class="comicWords" aria-live="polite"><strong>'+encode(name)+'</strong><p>'+comicDub.words(rows)+'</p></div>'+
    '<div class="comicFoot">'+(index?btn('game|comic-prev',tr('Voltar','Back','上一格')):'<span></span>')+
@@ -46226,7 +46439,7 @@ const opening=(()=>{
  }
  function theatre(){
   const msg=tr('Prévia com spoilers. Não altera o jogo nem a coleção.','Preview with spoilers. Progress and stickers stay unchanged.','含结局剧透。试映不会改动游戏进度或解锁贴纸。');
-  return '<div class="cinemaTop"><h2>'+cinema()+'</h2>'+btn('game|screen-intro',tr('Abertura','Intro','开场'))+btn('game|screen-lang',tr('English','中文','Português'))+'</div><p>'+msg+'</p><div class="filmGrid">'+Legacy.endings(lang).map(e=>
+  return '<div class="cinemaTop"><h2>'+cinema()+'</h2>'+btn('game|hero-preview',tr('Personagem','Character','换主角'))+btn('game|screen-intro',tr('Abertura','Intro','开场'))+btn('game|screen-lang',tr('English','中文','Português'))+'</div><p>'+msg+'</p><div class="filmGrid">'+Legacy.endings(lang).map(e=>
    btn('game|screen-'+e.id,thumbnail(e.id)+'<span><small>E'+String(e.id).padStart(2,'0')+'</small>'+encode(e.title)+'</span>')).join('')+'</div>'+
    btn('game|back',tr('Menu principal','Main menu','主菜单'),'gold')
  }
@@ -47076,7 +47289,15 @@ function mountLookPicker(select){
 // The lobby rotates independently of card seeds and the child in the save.
 const cast=(()=>{
  const key='sp.mayor.cast.25';
- let index=-1,active=0,manual=false,timer;
+ let index=-1,active=null,manual=false,timer;
+ // The preview is separate from the committed player. In particular a cloud
+ // save or a cancelled replay must never pick up a draft name or costume.
+ const lastKey='sp.mayor.hero.26';
+ let last=null;
+ try{
+  const value=JSON.parse(localStorage.getItem(lastKey));
+  if(Number.isInteger(value?.id))last=Carpet.normalize(value)
+ }catch{}
  function next(){
   let last=index;
   try{
@@ -47117,11 +47338,132 @@ const cast=(()=>{
   frame.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.stopPropagation();e.preventDefault();change(true)}};
   if(!manual&&!reduce())timer=setTimeout(()=>change(false),13000)
  }
- function restore(n){
-  active=Number.isInteger(n)&&n>=0&&n<6?n:0;
+ function restore(value){
+  active=Carpet.normalize(value);
   Carpet.setPlayer(active)
  }
- return {next,title,art,mount,restore,commit:()=>restore(index%6),session:()=>active}
+ function commit(){
+  restore(Carpet.hero());
+  last=active;
+  try{localStorage.setItem(lastKey,JSON.stringify(active))}catch{}
+ }
+ const menu=()=>Carpet.normalize(index%6);
+ const profile=()=>Carpet.normalize(active??index%6);
+ const previous=()=>active||last?Carpet.normalize(active||last):null;
+ function cancel(){Carpet.setPlayer(inTitle?menu():profile())}
+ return {next,title,art,mount,restore,commit,profile,previous,menu,cancel,session:()=>profile().id}
+})();
+
+// All edits stay local to this dialog until the player accepts. A cinema
+// preview uses the same wardrobe but never starts a term or writes a save.
+const heroEditor=(()=>{
+ const names=['Davi','Bia','Caio','Nina','Theo','Lia'];
+ let mode='',draft,cinemaHero=null,typed=false;
+ const tag=()=>{
+  const name=Carpet.hero().name;
+  return name?'<bdi class="heroNameTag" dir="auto" title="'+encode(name)+'">'+encode(name)+'</bdi>':''
+ };
+ function seal(){
+  const v=Carpet.hero();
+  return '<span class="heroSeal" data-player="'+v.id+'">'+Carpet.portrait(v)+tag()+'</span>'
+ }
+ function review(){Carpet.setPlayer(cinemaHero||cast.previous()||cast.menu())}
+ function open(id){
+  mode=id;
+  draft=mode&&inTitle?cast.menu():Carpet.hero();
+  typed=!!draft.name&&!names.includes(draft.name);
+  if(!draft.name)draft.name=names[draft.id];
+  showMenu('hero')
+ }
+ function accept(){
+  const v=Carpet.normalize({...draft,name:$('heroName').value});
+  if(!v.name)v.name=names[v.id];
+  Carpet.setPlayer(v);
+  if(!mode){cinemaHero=v;backMenu();return}
+  opening.start(mode)
+ }
+ const icon=(art,view='0 0 24 24')=>'<svg viewBox="'+view+'" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+art+'</svg>';
+ const dice=icon('<g transform="rotate(-13 12 12)"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></g>');
+ function shirtIcon(i,color){
+  const outline='<path d="M20 9L9 14 2 28 13 34 16 29 15 54Q32 58 49 54L48 29 51 34 62 28 55 14 44 9Q32 19 20 9Z" fill="'+color+'"/>';
+  const style=[
+   '<path d="M20 9Q32 26 44 9M16 48Q32 51 48 48" stroke="#fff9df" stroke-width="4"/><circle cx="39" cy="26" r="4" fill="#ffde61"/>',
+   '<path d="M20 10L21 28H43L44 10M16 55V26H20L17 10 23 8 26 26H38L41 8 47 10 44 26H48V55Q32 59 16 55Z" fill="#296297"/><path d="M25 33H39V40Q32 49 25 40Z" fill="#60a4c4"/><path stroke="#ffd965" stroke-width="4" d="M22 28h.1M42 28h.1"/>',
+   '<path d="M17 12Q17 1 32 2Q47 1 47 12Q44 20 32 25Q19 20 17 12Z" fill="'+color+'"/><path d="M23 12Q32 9 41 12L32 22Z" fill="#324460"/><path d="M27 22V31M37 22V31" stroke="#fff9df" stroke-width="3"/><path d="M25 37H39L43 46H21Z"/>',
+   '<path d="M32 17V55M21 30h7M36 30h7"/><path fill="#fff9df" d="M21 7L32 15 43 7 48 13 41 23 32 16 23 23 16 13Z"/><path stroke-width="3" d="M36 37h.1M36 46h.1"/>'
+  ][i];
+  return icon(outline+style,'0 0 64 60')
+ }
+ function panel(){
+  const hair=tr(['Cachos','Coques','Crespo','Rabo de cavalo','Risca lateral','Curto'],['Curls','Twin buns','Coils','Ponytail','Side part','Bob'],['栗色卷发','蝴蝶结双丸子','蓬松小卷','花朵高马尾','赤棕侧分','薄荷发夹短发']);
+  const clothes=tr(['Camiseta','Jardineira','Moletom','Camisa'],['T-shirt','Overalls','Hoodie','Shirt'],['短袖','背带裤','连帽衫','翻领衬衣']);
+  const colors=tr(['Manga','Menta','Céu','Coral','Lilás','Rosa','Creme','Azul'],['Mango','Mint','Sky','Coral','Lilac','Pink','Cream','Blue'],['芒果黄','薄荷绿','天蓝','珊瑚红','丁香紫','樱花粉','奶油白','海蓝']);
+  const skin=tr('Tom de pele','Skin tone','肤色');
+  const row=(key,label,items,render)=>'<div class="heroRow '+key+'Row" role="group" aria-label="'+label+'"><div class="heroLabel">'+label+'</div><div class="heroChoices" style="--cols:'+items.length+'">'+items.map((item,i)=>
+   '<button type="button" data-'+key+'="'+i+'" data-part="'+key+'" title="'+item+'" aria-label="'+item+'">'+render(i,item)+'</button>').join('')+'</div></div>';
+  const swatch=c=>'<i style="background:'+c+'"></i>';
+  const reuse=cast.previous();
+  return '<section class="heroEditor" aria-labelledby="heroTitle">'+
+   '<div class="heroTitleRow"><h2 id="heroTitle">'+tr('Meu personagem','My character','我的小市长')+'</h2>'+
+   '<button class="heroDice" data-randomize>'+dice+tr('Sortear','Shuffle','随机搭配')+'</button></div>'+
+   '<div class="heroCenter"><div class="heroID">'+
+   '<div class="heroScene"><div id="heroFace"></div></div>'+
+   '<div class="heroInfo"><label for="heroName">'+tr('Nome','Name','名字')+'</label>'+
+   '<div class="heroField"><input id="heroName" dir="auto" type="text" maxlength="32" autocomplete="off" spellcheck="false" enterkeyhint="done" value="'+encode(draft.name)+'">'+
+   icon('<path d="M4 16L16 4Q19 1 22 6L9 19L3 21ZM14 6L19 11"/>')+'</div>'+
+   row('gender',tr('Personagem','Character','角色'),tr(['Menino','Menina'],['Boy','Girl'],['男孩','女孩']),(_,t)=>t)+'</div></div>'+
+   '<section class="heroOptions">'+
+   row('preset',tr('Personagens','Starting looks','主角模板'),names,i=>Carpet.portrait(i))+
+   row('hair',tr('Cabelo','Hairstyle','发型'),hair,i=>Carpet.wig(i))+
+   row('skin',skin,Carpet.skins.map((_,i)=>skin+' '+(i+1)),i=>swatch(Carpet.skins[i]))+
+   row('outfit',tr('Roupa','Outfit','服装'),clothes,i=>shirtIcon(i,Carpet.shirts[draft.shirt]))+
+   row('shirt',tr('Cor da roupa','Clothing color','衣服颜色'),colors,i=>swatch(Carpet.shirts[i]))+
+   '</section></div><footer>'+btn('game|back',tr('Voltar','Back','返回'))+
+   (reuse?'<button data-reuse>'+tr('Usar anterior','Last look','上次造型')+'</button>':'')+
+   btn('game|hero-ok',mode?tr('Começar','Start game','开始游戏'):tr('Ver histórias','View stories','观看漫画'),'gold')+'</footer></section>'
+ }
+ function mount(){
+  const root=$('office').querySelector('.heroEditor'),input=$('heroName'),face=$('heroFace');
+  function update(animate=true){
+   face.innerHTML=Carpet.portrait(draft);
+   if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+    face.animate?.([{transform:'scale(.95) rotate(-2deg)'},{transform:'scale(1.035) rotate(1deg)'},{transform:'none'}],{duration:275,easing:'ease-out'});
+   for(const b of root.querySelectorAll('[data-part]')){
+    const key=b.dataset.part,i=Number(b.dataset[key]);
+    const value=key==='gender'?draft.id%2:key==='preset'?draft.id:draft[key];
+    b.setAttribute('aria-pressed',String(value===i));
+    if(key==='outfit')b.innerHTML=shirtIcon(i,Carpet.shirts[draft.shirt])
+   }
+  }
+  input.oninput=e=>{
+   if(e.isComposing)return;
+   input.value=Array.from(input.value).slice(0,16).join('');
+   draft.name=input.value;typed=!!draft.name.trim()
+  };
+  input.oncompositionend=()=>input.oninput({});
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();input.blur()}};
+  root.onclick=e=>{
+   const b=e.target.closest('button');
+   if(!b||b.dataset.action)return;
+   const key=b.dataset.part,val=+b.dataset[key],name=draft.name;
+   if(b.hasAttribute('data-randomize')){
+    const roll=n=>Math.floor(Math.random()*n);
+    draft=Carpet.normalize({id:roll(6),skin:roll(6),shirt:roll(8),hair:roll(6),outfit:roll(4)})
+   }else if(b.hasAttribute('data-reuse')){
+    draft=cast.previous();typed=!!draft.name&&!names.includes(draft.name)
+   }else if(key==='preset')draft=Carpet.normalize(val);
+   else if(key==='gender'){
+    const id=draft.id-draft.id%2+val;
+    if(draft.hair===draft.id)draft.hair=id;
+    draft.id=id
+   }else draft[key]=val;
+   if(!b.hasAttribute('data-reuse')&&typed)draft.name=name;
+   if(!typed||!draft.name)draft.name=names[draft.id];
+   input.value=draft.name;update()
+  };
+  update(false)
+ }
+ return {open,panel,mount,accept,review,tag,seal}
 })();
 
 // The player edits a private copy in the same offline document. Game progress,
