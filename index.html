@@ -50880,7 +50880,6 @@ const explore=(()=>{
    const custom=q.answer?.find(a=>a.site);
    if(custom)event.site=custom.site;
    if(second&&['DV_07','DV_15','ZT_02','ZT_13','S33','S39'].includes(q.id))event.where=second.where;
-   if(q.id==='DV_13'&&!event.site)event.site=sites.find(a=>a.key==='primary');
    if(q.id==='DV_08')event.where='metro';
   }
   const at=events.locate(w,event);
@@ -50895,6 +50894,53 @@ const explore=(()=>{
  let framed='',manual=false,shot=null,dest=null,stampZoom=false;
  function cancelFlight(){
   ++fly;scene.view.flying=false;dest=null
+ }
+ // Sample the lower edge of the subject once, before the orbit starts. A
+ // parallel projection can see towers beyond the virtual camera position.
+ // Keep the same shot when the street is clear. Never hide a whole block.
+ function streetAngle(at,subject,az,theta,d,dx,dy){
+  const flat=scene.light.lens==='ortho',boxes=[],reach=flat?d+240:d+36;
+  for(const item of scene.world.items){
+   if(item===at.b||item.kind!==0&&item.kind!==3)continue;
+   if(Math.abs(item.x-subject.x)>reach+60||Math.abs(item.z-subject.z)>reach+60)continue;
+   const geo=item.mesh?.children[0]?.geometry;
+   if(!geo)continue;
+   if(!geo.boundingBox)geo.computeBoundingBox();
+   const b=geo.boundingBox;
+   if(b.max.y<=subject.y-.95||b.isEmpty()||b.containsPoint(subject))continue;
+   boxes.push(b)
+  }
+  const f=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3(),eye=new T.Vector3();
+  const ray=new T.Ray(),cross=new T.Vector3(),mid=subject.clone(),edge=new T.Vector3();
+  if(!at.b)mid.y-=1.12;
+  edge.set(Math.cos(at.yaw||0),0,-Math.sin(at.yaw||0)).multiplyScalar(at.b?1.8:1.23);
+  const samples=[mid,mid.clone().add(edge),mid.clone().sub(edge)];
+  const span=2*d*Math.tan(42*Math.PI/360);
+  let best=[az,theta],low=Infinity;
+  for(const [tilt,offsets] of [[theta,[0,-.28,.28]],[.95,[0,-.41,.41]],[1.08,[0,-.57,.57]],[1.19,[0,-.72,.72]],[1.30,[0,-.84,.84]]]){
+   for(const da of offsets){
+    const a=az+da;
+    f.set(Math.sin(a)*Math.cos(tilt),Math.sin(tilt),Math.cos(a)*Math.cos(tilt));
+    if(!flat){
+     right.set(Math.cos(a),0,-Math.sin(a));up.crossVectors(f,right);
+     eye.copy(subject).addScaledVector(f,d).addScaledVector(up,span*dy).addScaledVector(right,span*dx)
+    }
+    let hits=0;
+    for(const p of samples){
+     ray.origin.copy(p);
+     if(flat)ray.direction.copy(f);
+     else ray.direction.subVectors(eye,p).normalize();
+     const max=flat?reach*reach:p.distanceToSquared(eye);
+     for(const b of boxes){
+      if(!ray.intersectBox(b,cross)||p.distanceToSquared(cross)>max)continue;
+      hits+=p===mid?3:1;break
+     }
+    }
+    if(!hits)return [a,tilt];
+    if(hits<low){best=[a,tilt];low=hits}
+   }
+  }
+  return best
  }
  function move(at,zoom=true,tag=false,decision=false){
   if(!at||!allowed())return;
@@ -50920,12 +50966,8 @@ const explore=(()=>{
    theta=.76;
    radius=at.project?.park?49:at.project?.id||at.project?.points?44:at.heading?40:25;
    if(at.q?.id==='S1')radius=52;
-   if(at.q?.id==='DV_13')radius=58;
    if(at.project?.park||at.q?.id==='S1'){az=.42;theta=.63}
-   if(at.q?.id==='DV_13')az=.26;
   }
-  const forward=new T.Vector3(Math.sin(az)*Math.cos(theta),Math.sin(theta),Math.cos(az)*Math.cos(theta));
-  const right=new T.Vector3(Math.cos(az),0,-Math.sin(az)),up=forward.clone().cross(right);
   const rect=$('playCard').getBoundingClientRect();
   let d=radius*Math.max(1,.9/scale),dx=0,dy=0;
   if(decision&&!gameCompact){
@@ -50942,6 +50984,9 @@ const explore=(()=>{
    dy=scale<1?-.121:-.079;
    if(height<530&&!vertical)dx=-scale*.18
   }
+  if(!at.heading&&at.key!=='park'&&(decision||tag))[az,theta]=streetAngle(at,target,az,theta,d,dx,dy);
+  const forward=new T.Vector3(Math.sin(az)*Math.cos(theta),Math.sin(theta),Math.cos(az)*Math.cos(theta));
+  const right=new T.Vector3(Math.cos(az),0,-Math.sin(az)),up=forward.clone().cross(right);
   const span=2*d*Math.tan(42*Math.PI/360);
   target.addScaledVector(up,span*dy).addScaledVector(right,span*dx);
   const id=fly,begin=performance.now();
