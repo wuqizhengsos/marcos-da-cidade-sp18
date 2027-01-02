@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "Marcos da Cidade · São Paulo",
+  "short_name": "Marcos",
+  "lang": "pt-BR",
+  "description": "Assuma a prefeitura de uma São Paulo em miniatura. Escolha o destino da cidade a cada carta.",
+  "theme_color": "#12695d",
+  "background_color": "#fff0da",
+  "categories": [
+    "games",
+    "simulation"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
